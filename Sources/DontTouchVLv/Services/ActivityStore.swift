@@ -39,6 +39,34 @@ struct ActivitySession: Codable, Identifiable {
     }
 }
 
+struct ActivityEntryGroup: Identifiable {
+    let id: UUID
+    let date: Date
+    let kind: ActivityEventKind
+    let detail: String?
+    var count: Int
+}
+
+extension ActivitySession {
+    var groupedEntries: [ActivityEntryGroup] {
+        entries.reduce(into: []) { groups, entry in
+            if let lastIndex = groups.indices.last,
+               groups[lastIndex].kind == entry.kind,
+               groups[lastIndex].detail == entry.detail {
+                groups[lastIndex].count += 1
+            } else {
+                groups.append(ActivityEntryGroup(
+                    id: entry.id,
+                    date: entry.date,
+                    kind: entry.kind,
+                    detail: entry.detail,
+                    count: 1
+                ))
+            }
+        }
+    }
+}
+
 @MainActor
 final class ActivityStore: ObservableObject {
     @Published private(set) var sessions: [ActivitySession] = []

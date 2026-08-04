@@ -101,6 +101,7 @@ private struct PreferencesView: View {
 private struct ActivityPane: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var activityStore: ActivityStore
+    @State private var selectedSessionID: UUID?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -108,6 +109,7 @@ private struct ActivityPane: View {
                 Text(settings.t(.activityPrivacyDetail))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .frame(maxWidth: 340, alignment: .leading)
                 Spacer()
                 Button(settings.t(.clearActivity), role: .destructive) {
                     activityStore.clear()
@@ -127,36 +129,105 @@ private struct ActivityPane: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(activityStore.sessions) { session in
-                    Section {
-                        ForEach(session.entries) { entry in
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Text(entry.date, format: .dateTime.hour().minute().second())
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 66, alignment: .leading)
-                                Text(settings.activityText(for: entry))
-                            }
-                        }
-                    } header: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(settings.t(.session))
-                            Text("\(settings.t(.started)): \(session.startedAt.formatted(date: .abbreviated, time: .shortened))" + (session.endedAt.map { " · \(settings.t(.ended)): \($0.formatted(date: .omitted, time: .shortened))" } ?? ""))
-                                .font(.caption)
-                                .textCase(nil)
-                        }
+                HSplitView {
+                    List(activityStore.sessions, selection: $selectedSessionID) { session in
+                        ActivitySessionRow(settings: settings, session: session)
+                            .tag(session.id)
+                    }
+                    .listStyle(.sidebar)
+                    .frame(minWidth: 180, idealWidth: 190, maxWidth: 220)
+                    .onAppear { selectFirstSessionIfNeeded() }
+                    .onChange(of: activityStore.sessions.count) { _ in
+                        selectedSessionID = activityStore.sessions.first?.id
+                    }
+
+                    if let session = selectedSession {
+                        ActivitySessionDetail(settings: settings, session: session)
+                    } else {
+                        Text(settings.t(.noActivity))
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .listStyle(.inset)
             }
         }
+    }
+
+    private var selectedSession: ActivitySession? {
+        activityStore.sessions.first { $0.id == selectedSessionID }
+    }
+
+    private func selectFirstSessionIfNeeded() {
+        guard selectedSessionID == nil else { return }
+        selectedSessionID = activityStore.sessions.first?.id
+    }
+}
+
+private struct ActivitySessionRow: View {
+    @ObservedObject var settings: SettingsStore
+    let session: ActivitySession
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(session.startedAt, format: .dateTime.year().month(.abbreviated).day())
+                .font(.headline)
+            Text("\(settings.t(.started)): \(session.startedAt.formatted(date: .omitted, time: .standard))")
+            Text("\(settings.t(.ended)): \(session.endedAt?.formatted(date: .omitted, time: .standard) ?? "—")")
+        }
+        .font(.subheadline)
+        .padding(.vertical, 4)
+    }
+}
+
+private struct ActivitySessionDetail: View {
+    @ObservedObject var settings: SettingsStore
+    let session: ActivitySession
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(settings.t(.session))
+                    .font(.headline)
+                Text("\(settings.t(.started)): \(session.startedAt.formatted(date: .abbreviated, time: .standard))")
+                Text("\(settings.t(.ended)): \(session.endedAt?.formatted(date: .abbreviated, time: .standard) ?? "—")")
+            }
+            .font(.body)
+            .padding(18)
+
+            Divider()
+
+            List(session.groupedEntries) { group in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(group.date, format: .dateTime.hour().minute().second())
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(width: 74, alignment: .leading)
+                    Text(settings.activityText(for: group))
+                        .font(.body)
+                    if group.count > 1 {
+                        Text("(x\(group.count))")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .listStyle(.inset)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
 private extension SettingsStore {
     func activityText(for entry: ActivityEntry) -> String {
-        switch entry.kind {
-        case .key: String(format: t(.keyPressed), entry.detail ?? "")
+        activityText(kind: entry.kind, detail: entry.detail)
+    }
+
+    func activityText(for group: ActivityEntryGroup) -> String {
+        activityText(kind: group.kind, detail: group.detail)
+    }
+
+    private func activityText(kind: ActivityEventKind, detail: String?) -> String {
+        switch kind {
+        case .key: String(format: t(.keyPressed), detail ?? "")
         case .primaryClick: t(.primaryClick)
         case .secondaryClick: t(.secondaryClick)
         case .otherClick: t(.otherClick)
