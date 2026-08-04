@@ -23,8 +23,6 @@ These are intentional choices for later releases. None are silently enabled.
 
 - Developer ID signing and notarization
 - Sparkle update feed
-- GitHub release packaging
-- SourceForge mirror packaging
 
 ## Deliberately out of scope
 

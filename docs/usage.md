@@ -28,6 +28,6 @@ pmset -g assertions
 ## Safety notes
 
 - Test a new passcode before depending on it.
-- Keep the sequence memorable; v0.2.0 does not include passcode recovery.
+- Keep the sequence memorable; v1.0.0 does not include passcode recovery.
 - This app is a focused input lock. It is not a substitute for macOS user accounts, FileVault, or Screen Lock.
 - Quitting the app stops the input lock. Keep the app running while locked.
