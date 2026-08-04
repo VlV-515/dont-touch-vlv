@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21134d"/>
+      <stop offset="1" stop-color="#090c22"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b6b"/>
+      <stop offset="1" stop-color="#e43866"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="968" height="968" rx="220" fill="url(#bg)"/>
+  <rect x="38" y="38" width="948" height="948" rx="210" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="20"/>
+  <circle cx="512" cy="512" r="335" fill="url(#disc)"/>
+  <circle cx="512" cy="512" r="295" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="18"/>
+  <path d="M521 760c-100 0-178-73-178-168V449c0-26 20-47 45-47 24 0 44 20 44 45v72h16V328c0-26 20-47 45-47s45 21 45 47v171h17V300c0-26 20-47 45-47s45 21 45 47v199h17V340c0-26 20-47 45-47s45 21 45 47v270c0 83-72 150-161 150h-46z" fill="#fff9f6"/>
+  <path d="M512 760c-100 0-178-73-178-168V449c0-26 20-47 45-47 24 0 44 20 44 45v72" fill="none" stroke="#fff9f6" stroke-linecap="round" stroke-width="74"/>
+  <circle cx="512" cy="512" r="335" fill="none" stroke="#ffffff" stroke-width="30"/>
+</svg>
