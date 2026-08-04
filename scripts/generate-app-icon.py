@@ -28,26 +28,23 @@ def make_icon():
 
     for y in range(SIZE):
         for x in range(SIZE):
-            # Opaque background avoids the white square from the original icon.
+            # Opaque midnight background: no white square around the app icon.
             progress = (x + y) / (SIZE * 2)
-            color = (int(37 - 24 * progress), int(32 - 16 * progress), int(65 - 32 * progress))
-            distance = math.hypot(x - 512, y - 512)
-
-            # Raised keyboard key, then a simple, high-contrast padlock.
-            if inside_rounded_rect(x, y, 156, 156, 868, 868, 196):
-                color = (36, 41, 68)
-            if inside_rounded_rect(x, y, 386, 282, 638, 574, 124):
-                lock_progress = (x + y) / (SIZE * 2)
-                color = (int(169 - 51 * lock_progress), int(213 - 95 * lock_progress), int(255 - 14 * lock_progress))
-            if inside_rounded_rect(x, y, 442, 350, 582, 556, 70):
-                color = (36, 41, 68)
-            if inside_rounded_rect(x, y, 316, 474, 708, 774, 88):
-                lock_progress = (x + y) / (SIZE * 2)
-                color = (int(169 - 51 * lock_progress), int(213 - 95 * lock_progress), int(255 - 14 * lock_progress))
-            if math.hypot(x - 512, y - 594) <= 36 or inside_rounded_rect(x, y, 482, 592, 542, 690, 28):
-                color = (32, 37, 66)
-            if 388 <= distance <= 392:
-                color = (111, 141, 190)
+            color = (int(24 - 13 * progress), int(38 - 22 * progress), int(74 - 40 * progress))
+            # Guard-eye mark: watching when locked, invisible input effect otherwise.
+            if inside_rounded_rect(x, y, 118, 118, 906, 906, 256):
+                color = (21, 30, 58)
+            eye_width = 348 * max(0, 1 - ((y - 512) / 262) ** 2) ** 0.5
+            if 250 <= y <= 774 and abs(x - 512) <= eye_width:
+                color = (237, 247, 255)
+            iris_distance = math.hypot(x - 512, y - 512)
+            if iris_distance <= 164:
+                iris_progress = min(1, iris_distance / 164)
+                color = (int(184 - 149 * iris_progress), int(255 - 40 * iris_progress), int(245 - 58 * iris_progress))
+            if iris_distance <= 77:
+                color = (17, 27, 57)
+            if math.hypot(x - 452, y - 444) <= 31:
+                color = (255, 255, 255)
             set_pixel(x, y, color)
 
     png = ASSETS / "AppIcon-source.png"

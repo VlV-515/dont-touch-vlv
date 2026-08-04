@@ -16,6 +16,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 }
 
 enum MenuBarIconPair: String, CaseIterable, Identifiable {
+    case eye
     case lock
     case keyboard
     case hand
@@ -25,6 +26,7 @@ enum MenuBarIconPair: String, CaseIterable, Identifiable {
 
     func symbolName(isLocked: Bool) -> String {
         switch self {
+        case .eye: isLocked ? "eye" : "eye.slash"
         case .lock: isLocked ? "lock.fill" : "lock.open.fill"
         case .keyboard: isLocked ? "keyboard.fill" : "keyboard"
         case .hand: isLocked ? "hand.raised.fill" : "hand.raised"
@@ -66,7 +68,7 @@ final class SettingsStore: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         language = AppLanguage(rawValue: defaults.string(forKey: Key.language) ?? "en") ?? .english
         showPreferencesOnLaunch = defaults.object(forKey: Key.showPreferencesOnLaunch) as? Bool ?? true
-        menuBarIconPair = MenuBarIconPair(rawValue: defaults.string(forKey: Key.menuBarIconPair) ?? "lock") ?? .lock
+        menuBarIconPair = MenuBarIconPair(rawValue: defaults.string(forKey: Key.menuBarIconPair) ?? "eye") ?? .eye
         passcode = Self.sanitize(defaults.string(forKey: Key.passcode) ?? "vlv")
         if passcode.isEmpty {
             passcode = "vlv"

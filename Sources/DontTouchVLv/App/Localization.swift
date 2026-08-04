@@ -3,7 +3,7 @@ import Foundation
 enum LocalizedKey {
     case appName, general, security, about, language, passcode, passcodeHelp, savePasscode
     case passcodeInvalid, passcodeSaved, application, showPreferencesOnLaunch, menuBarIcon
-    case iconPairLock, iconPairKeyboard, iconPairHand, iconPairPower
+    case iconPairEye, iconPairLock, iconPairKeyboard, iconPairHand, iconPairPower
     case accessibility, accessibilityReady, accessibilityMissing, requestAccessibility
     case lockNow, readyToLock, locked, unlocked, preferences, aboutDontTouch, quit
     case lockedTitle, lockedSubtitle, unlockedTitle, unlockedSubtitle, version, createdBy
@@ -21,6 +21,7 @@ extension SettingsStore {
 
     func title(for iconPair: MenuBarIconPair) -> String {
         switch iconPair {
+        case .eye: t(.iconPairEye)
         case .lock: t(.iconPairLock)
         case .keyboard: t(.iconPairKeyboard)
         case .hand: t(.iconPairHand)
@@ -43,6 +44,7 @@ extension SettingsStore {
         case .application: "Application"
         case .showPreferencesOnLaunch: "Show preferences on launch"
         case .menuBarIcon: "Menu bar icon"
+        case .iconPairEye: "Guard eye"
         case .iconPairLock: "Open / closed lock"
         case .iconPairKeyboard: "Keyboard"
         case .iconPairHand: "Raised hand"
@@ -91,6 +93,7 @@ extension SettingsStore {
         case .application: "Aplicación"
         case .showPreferencesOnLaunch: "Mostrar preferencias al abrir"
         case .menuBarIcon: "Icono de barra de menú"
+        case .iconPairEye: "Ojo guardia"
         case .iconPairLock: "Candado abierto / cerrado"
         case .iconPairKeyboard: "Teclado"
         case .iconPairHand: "Mano levantada"

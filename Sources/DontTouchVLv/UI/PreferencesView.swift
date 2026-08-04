@@ -95,7 +95,7 @@ private struct GeneralPane: View {
             Section(settings.t(.menuBarIcon)) {
                 Picker(settings.t(.menuBarIcon), selection: $settings.menuBarIconPair) {
                     ForEach(MenuBarIconPair.allCases) { pair in
-                        Label(settings.title(for: pair), systemImage: pair.symbolName(isLocked: pair == .lock))
+                        Label(settings.title(for: pair), systemImage: pair.symbolName(isLocked: pair == .eye))
                             .tag(pair)
                     }
                 }
