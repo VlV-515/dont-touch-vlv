@@ -9,6 +9,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        settings.onChange = { [weak self] in
+            self?.configureStatusItem()
+        }
         lockController.onStateChange = { [weak self] in
             self?.configureStatusItem()
         }
@@ -29,10 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let isLocked = lockController.isLocked
-        statusItem?.button?.image = NSImage(
-            systemSymbolName: isLocked ? "lock.fill" : "lock.open.fill",
-            accessibilityDescription: settings.t(isLocked ? .locked : .unlocked)
-        )
+        statusItem?.button?.image = AppBranding.menuBarIcon(pair: settings.menuBarIconPair, isLocked: isLocked)
+        statusItem?.button?.image?.accessibilityDescription = settings.t(isLocked ? .locked : .unlocked)
         statusItem?.button?.toolTip = AppBranding.displayName
         statusItem?.menu = makeMenu()
     }

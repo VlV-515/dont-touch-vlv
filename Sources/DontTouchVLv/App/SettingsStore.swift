@@ -15,25 +15,58 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+enum MenuBarIconPair: String, CaseIterable, Identifiable {
+    case lock
+    case keyboard
+    case hand
+    case power
+
+    var id: String { rawValue }
+
+    func symbolName(isLocked: Bool) -> String {
+        switch self {
+        case .lock: isLocked ? "lock.fill" : "lock.open.fill"
+        case .keyboard: isLocked ? "keyboard.fill" : "keyboard"
+        case .hand: isLocked ? "hand.raised.fill" : "hand.raised"
+        case .power: isLocked ? "power.circle.fill" : "power"
+        }
+    }
+}
+
 @MainActor
 final class SettingsStore: ObservableObject {
     private enum Key {
         static let passcode = "passcode"
         static let language = "language"
         static let showPreferencesOnLaunch = "showPreferencesOnLaunch"
+        static let menuBarIconPair = "menuBarIconPair"
     }
 
     @Published var language: AppLanguage {
-        didSet { UserDefaults.standard.set(language.rawValue, forKey: Key.language) }
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Key.language)
+            onChange?()
+        }
     }
     @Published var showPreferencesOnLaunch: Bool {
-        didSet { UserDefaults.standard.set(showPreferencesOnLaunch, forKey: Key.showPreferencesOnLaunch) }
+        didSet {
+            UserDefaults.standard.set(showPreferencesOnLaunch, forKey: Key.showPreferencesOnLaunch)
+            onChange?()
+        }
+    }
+    @Published var menuBarIconPair: MenuBarIconPair {
+        didSet {
+            UserDefaults.standard.set(menuBarIconPair.rawValue, forKey: Key.menuBarIconPair)
+            onChange?()
+        }
     }
     @Published private(set) var passcode: String
+    var onChange: (() -> Void)?
 
     init(defaults: UserDefaults = .standard) {
         language = AppLanguage(rawValue: defaults.string(forKey: Key.language) ?? "en") ?? .english
         showPreferencesOnLaunch = defaults.object(forKey: Key.showPreferencesOnLaunch) as? Bool ?? true
+        menuBarIconPair = MenuBarIconPair(rawValue: defaults.string(forKey: Key.menuBarIconPair) ?? "lock") ?? .lock
         passcode = Self.sanitize(defaults.string(forKey: Key.passcode) ?? "vlv")
         if passcode.isEmpty {
             passcode = "vlv"

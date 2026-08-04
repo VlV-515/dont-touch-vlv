@@ -26,34 +26,28 @@ def make_icon():
         close_y = min(max(y, top + radius), bottom - radius)
         return (x - close_x) ** 2 + (y - close_y) ** 2 <= radius ** 2
 
-    def inside_hand(x, y):
-        def rounded(left, top, right, bottom, radius):
-            return inside_rounded_rect(x, y, left, top, right, bottom, radius)
-
-        palm = rounded(364, 442, 670, 752, 80)
-        fingers = any((
-            rounded(449, 280, 535, 573, 43), rounded(556, 252, 642, 573, 43),
-            rounded(663, 292, 749, 573, 43), rounded(342, 397, 428, 625, 43),
-        ))
-        thumb = 340 < x < 500 and 510 < y < 770 and y > 0.85 * x + 210
-        return palm or fingers or thumb
-
     for y in range(SIZE):
         for x in range(SIZE):
-            # Midnight-violet background, rounded-square silhouette.
-            if not inside_rounded_rect(x, y, 28, 28, 996, 996, 220):
-                set_pixel(x, y, (255, 255, 255))
-                continue
+            # Opaque background avoids the white square from the original icon.
             progress = (x + y) / (SIZE * 2)
-            color = (max(9, int(33 - 25 * progress)), max(12, int(19 - 7 * progress)), max(34, int(77 - 43 * progress)))
+            color = (int(37 - 24 * progress), int(32 - 16 * progress), int(65 - 32 * progress))
             distance = math.hypot(x - 512, y - 512)
-            if distance <= 335:
-                disc_progress = (x + y) / (SIZE * 2)
-                color = (int(255 - 28 * disc_progress), int(107 - 56 * disc_progress), int(107 - 17 * disc_progress))
-            if inside_hand(x, y):
-                color = (255, 249, 246)
-            if 320 <= distance <= 335:
-                color = (255, 255, 255)
+
+            # Raised keyboard key, then a simple, high-contrast padlock.
+            if inside_rounded_rect(x, y, 156, 156, 868, 868, 196):
+                color = (36, 41, 68)
+            if inside_rounded_rect(x, y, 386, 282, 638, 574, 124):
+                lock_progress = (x + y) / (SIZE * 2)
+                color = (int(169 - 51 * lock_progress), int(213 - 95 * lock_progress), int(255 - 14 * lock_progress))
+            if inside_rounded_rect(x, y, 442, 350, 582, 556, 70):
+                color = (36, 41, 68)
+            if inside_rounded_rect(x, y, 316, 474, 708, 774, 88):
+                lock_progress = (x + y) / (SIZE * 2)
+                color = (int(169 - 51 * lock_progress), int(213 - 95 * lock_progress), int(255 - 14 * lock_progress))
+            if math.hypot(x - 512, y - 594) <= 36 or inside_rounded_rect(x, y, 482, 592, 542, 690, 28):
+                color = (32, 37, 66)
+            if 388 <= distance <= 392:
+                color = (111, 141, 190)
             set_pixel(x, y, color)
 
     png = ASSETS / "AppIcon-source.png"

@@ -2,7 +2,8 @@ import Foundation
 
 enum LocalizedKey {
     case appName, general, security, about, language, passcode, passcodeHelp, savePasscode
-    case passcodeInvalid, passcodeSaved, application, showPreferencesOnLaunch
+    case passcodeInvalid, passcodeSaved, application, showPreferencesOnLaunch, menuBarIcon
+    case iconPairLock, iconPairKeyboard, iconPairHand, iconPairPower
     case accessibility, accessibilityReady, accessibilityMissing, requestAccessibility
     case lockNow, readyToLock, locked, unlocked, preferences, aboutDontTouch, quit
     case lockedTitle, lockedSubtitle, unlockedTitle, unlockedSubtitle, version, createdBy
@@ -15,6 +16,15 @@ extension SettingsStore {
         switch language {
         case .english: english(key)
         case .spanish: spanish(key)
+        }
+    }
+
+    func title(for iconPair: MenuBarIconPair) -> String {
+        switch iconPair {
+        case .lock: t(.iconPairLock)
+        case .keyboard: t(.iconPairKeyboard)
+        case .hand: t(.iconPairHand)
+        case .power: t(.iconPairPower)
         }
     }
 
@@ -32,6 +42,11 @@ extension SettingsStore {
         case .passcodeSaved: "Passcode saved."
         case .application: "Application"
         case .showPreferencesOnLaunch: "Show preferences on launch"
+        case .menuBarIcon: "Menu bar icon"
+        case .iconPairLock: "Open / closed lock"
+        case .iconPairKeyboard: "Keyboard"
+        case .iconPairHand: "Raised hand"
+        case .iconPairPower: "Power"
         case .accessibility: "Accessibility"
         case .accessibilityReady: "Accessibility access is enabled."
         case .accessibilityMissing: "Accessibility access is required to block input."
@@ -75,6 +90,11 @@ extension SettingsStore {
         case .passcodeSaved: "Código guardado."
         case .application: "Aplicación"
         case .showPreferencesOnLaunch: "Mostrar preferencias al abrir"
+        case .menuBarIcon: "Icono de barra de menú"
+        case .iconPairLock: "Candado abierto / cerrado"
+        case .iconPairKeyboard: "Teclado"
+        case .iconPairHand: "Mano levantada"
+        case .iconPairPower: "Encendido"
         case .accessibility: "Accesibilidad"
         case .accessibilityReady: "El acceso de Accesibilidad está activo."
         case .accessibilityMissing: "Se requiere acceso de Accesibilidad para bloquear la entrada."

@@ -20,17 +20,7 @@ enum AppBranding {
         return NSImage(contentsOf: developmentIconURL) ?? NSApp.applicationIconImage
     }
 
-    static func menuBarIcon() -> NSImage {
-        let size = NSSize(width: 18, height: 18)
-        let image = NSImage(size: size)
-        image.lockFocus()
-        NSColor.black.setFill()
-        NSBezierPath(roundedRect: NSRect(x: 2, y: 2, width: 14, height: 14), xRadius: 4, yRadius: 4).fill()
-        NSColor.white.setFill()
-        NSBezierPath(roundedRect: NSRect(x: 6.9, y: 4.8, width: 4.2, height: 5.2), xRadius: 1.2, yRadius: 1.2).fill()
-        NSBezierPath(ovalIn: NSRect(x: 7.2, y: 9.2, width: 3.6, height: 4.2)).fill()
-        image.unlockFocus()
-        image.isTemplate = true
-        return image
+    static func menuBarIcon(pair: MenuBarIconPair, isLocked: Bool) -> NSImage? {
+        NSImage(systemSymbolName: pair.symbolName(isLocked: isLocked), accessibilityDescription: nil)
     }
 }

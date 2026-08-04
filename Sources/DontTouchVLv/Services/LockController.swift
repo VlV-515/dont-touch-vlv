@@ -12,7 +12,6 @@ final class LockController: ObservableObject {
     var onStateChange: (() -> Void)?
 
     private let settings: SettingsStore
-    private let lockScreenPresenter: LockScreenPresenter
     private let notificationPresenter: UnlockNotificationPresenter
     private var eventTap: CFMachPort?
     private var eventTapSource: CFRunLoopSource?
@@ -20,7 +19,6 @@ final class LockController: ObservableObject {
 
     init(settings: SettingsStore) {
         self.settings = settings
-        lockScreenPresenter = LockScreenPresenter(settings: settings)
         notificationPresenter = UnlockNotificationPresenter(settings: settings)
     }
 
@@ -32,7 +30,6 @@ final class LockController: ObservableObject {
 
         typedPasscode = ""
         isLocked = true
-        lockScreenPresenter.show()
         onStateChange?()
         return .locked
     }
@@ -40,7 +37,6 @@ final class LockController: ObservableObject {
     func stopLocking() {
         guard isLocked || eventTap != nil else { return }
         removeEventTap()
-        lockScreenPresenter.hide()
         isLocked = false
         typedPasscode = ""
         onStateChange?()

@@ -92,6 +92,16 @@ private struct GeneralPane: View {
                 Toggle(settings.t(.showPreferencesOnLaunch), isOn: $settings.showPreferencesOnLaunch)
             }
 
+            Section(settings.t(.menuBarIcon)) {
+                Picker(settings.t(.menuBarIcon), selection: $settings.menuBarIconPair) {
+                    ForEach(MenuBarIconPair.allCases) { pair in
+                        Label(settings.title(for: pair), systemImage: pair.symbolName(isLocked: pair == .lock))
+                            .tag(pair)
+                    }
+                }
+                .labelsHidden()
+            }
+
             Section(settings.t(.accessibility)) {
                 HStack {
                     Image(systemName: AccessibilityPermission.isTrusted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
