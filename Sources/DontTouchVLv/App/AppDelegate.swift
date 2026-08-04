@@ -3,18 +3,25 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settings = SettingsStore()
-    private lazy var lockController = LockController(settings: settings)
+    private let soundController = SoundController()
+    private lazy var lockController = LockController(settings: settings, soundController: soundController)
+    private lazy var loginItemController = LoginItemController(settings: settings)
+    private let globalHotKeyController = GlobalHotKeyController()
+    private lazy var idleLockMonitor = IdleLockMonitor(settings: settings)
+    private let keepAwakeController = KeepAwakeController()
     private var statusItem: NSStatusItem?
     private var preferencesWindowController: PreferencesWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        settings.onChange = { [weak self] in
-            self?.configureStatusItem()
-        }
+        settings.onChange = { [weak self] in self?.settingsDidChange() }
         lockController.onStateChange = { [weak self] in
-            self?.configureStatusItem()
+            self?.lockStateDidChange()
         }
+        globalHotKeyController.onActivate = { [weak self] in self?.lockFromAutomation() }
+        idleLockMonitor.onTimeout = { [weak self] in self?.lockFromAutomation() }
+        loginItemController.synchronizeWithSettings()
+        refreshServices()
         configureStatusItem()
 
         if settings.showPreferencesOnLaunch {
@@ -23,6 +30,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        globalHotKeyController.unregister()
+        idleLockMonitor.stop()
+        keepAwakeController.releaseAssertions()
         lockController.stopLocking()
     }
 
@@ -50,8 +60,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         stateItem.isEnabled = false
         menu.addItem(stateItem)
 
+        let hotKey = settings.globalHotKey?.displayString ?? ""
+        let lockTitle = hotKey.count <= 8 && !hotKey.isEmpty ? "\(settings.t(.lockNow)) (\(hotKey))" : settings.t(.lockNow)
         let lockItem = NSMenuItem(
-            title: settings.t(.lockNow),
+            title: lockTitle,
             action: #selector(lockNow),
             keyEquivalent: ""
         )
@@ -89,6 +101,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func lockNow() {
+        startLocking()
+    }
+
+    private func lockFromAutomation() {
+        guard !lockController.isLocked else { return }
+        startLocking()
+    }
+
+    private func startLocking() {
         switch lockController.startLocking() {
         case .locked:
             preferencesWindowController?.close()
@@ -111,8 +132,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showPreferences(tab: PreferencesTab? = nil) {
         if preferencesWindowController == nil {
-            preferencesWindowController = PreferencesWindowController(settings: settings, lockController: lockController)
+            preferencesWindowController = PreferencesWindowController(
+                settings: settings,
+                lockController: lockController,
+                loginItemController: loginItemController
+            )
         }
         preferencesWindowController?.show(tab: tab)
+    }
+
+    private func settingsDidChange() {
+        refreshServices()
+        configureStatusItem()
+    }
+
+    private func lockStateDidChange() {
+        refreshServices()
+        configureStatusItem()
+    }
+
+    private func refreshServices() {
+        globalHotKeyController.register(lockController.isLocked ? nil : settings.globalHotKey)
+        idleLockMonitor.update(isLocked: lockController.isLocked)
+        keepAwakeController.setEnabled(settings.keepMacAwake)
     }
 }

@@ -13,12 +13,14 @@ final class LockController: ObservableObject {
 
     private let settings: SettingsStore
     private let notificationPresenter: UnlockNotificationPresenter
+    private let soundController: SoundController
     private var eventTap: CFMachPort?
     private var eventTapSource: CFRunLoopSource?
     private var typedPasscode = ""
 
-    init(settings: SettingsStore) {
+    init(settings: SettingsStore, soundController: SoundController) {
         self.settings = settings
+        self.soundController = soundController
         notificationPresenter = UnlockNotificationPresenter(settings: settings)
     }
 
@@ -31,6 +33,7 @@ final class LockController: ObservableObject {
         typedPasscode = ""
         isLocked = true
         onStateChange?()
+        soundController.play(settings.lockSound)
         return .locked
     }
 
@@ -44,6 +47,7 @@ final class LockController: ObservableObject {
 
     private func unlock() {
         stopLocking()
+        soundController.play(settings.unlockSound)
         notificationPresenter.show()
     }
 

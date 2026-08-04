@@ -2,7 +2,12 @@ import Foundation
 
 enum LocalizedKey {
     case appName, general, security, about, language, passcode, passcodeHelp, savePasscode
-    case passcodeInvalid, passcodeSaved, application, showPreferencesOnLaunch, menuBarIcon
+    case passcodeInvalid, passcodeSaved, passcodeMismatch, newPasscode, confirmPasscode
+    case application, showPreferencesOnLaunch, startAtLogin, loginItemError, menuBarIcon
+    case keepMacAwake, keepMacAwakeDetail
+    case globalHotKey, recordShortcut, clearShortcut, restoreDefaultShortcut
+    case automaticIdleLock, lockAfterMinutes, minutes
+    case sounds, lockSound, unlockSound, soundNone, soundSoftChime, soundAlert
     case iconPairEye, iconPairLock, iconPairKeyboard, iconPairHand, iconPairPower
     case accessibility, accessibilityReady, accessibilityMissing, requestAccessibility
     case lockNow, readyToLock, locked, unlocked, preferences, aboutDontTouch, quit
@@ -39,11 +44,31 @@ extension SettingsStore {
         case .passcode: "Unlock passcode"
         case .passcodeHelp: "Type this sequence anywhere to unlock. Letters and numbers only, minimum 3 characters."
         case .savePasscode: "Save passcode"
-        case .passcodeInvalid: "Use at least 3 letters or numbers."
+        case .passcodeInvalid: "Use 3–32 letters or numbers only."
         case .passcodeSaved: "Passcode saved."
+        case .passcodeMismatch: "Passcodes do not match."
+        case .newPasscode: "New unlock passcode"
+        case .confirmPasscode: "Confirm unlock passcode"
         case .application: "Application"
         case .showPreferencesOnLaunch: "Show preferences on launch"
+        case .startAtLogin: "Start Dont Touch vlv at login"
+        case .loginItemError: "Could not update login item. Check System Settings and try again."
         case .menuBarIcon: "Menu bar icon"
+        case .keepMacAwake: "Keep Mac awake while Dont Touch vlv is running"
+        case .keepMacAwakeDetail: "Prevents system and display sleep. This can use more battery."
+        case .globalHotKey: "Global lock shortcut"
+        case .recordShortcut: "Click, then press a shortcut with a modifier key."
+        case .clearShortcut: "Clear"
+        case .restoreDefaultShortcut: "Restore default"
+        case .automaticIdleLock: "Automatically lock after inactivity"
+        case .lockAfterMinutes: "Lock after"
+        case .minutes: "minutes"
+        case .sounds: "Sounds"
+        case .lockSound: "Lock sound"
+        case .unlockSound: "Unlock sound"
+        case .soundNone: "None"
+        case .soundSoftChime: "Soft chime"
+        case .soundAlert: "Alert"
         case .iconPairEye: "Guard eye"
         case .iconPairLock: "Open / closed lock"
         case .iconPairKeyboard: "Keyboard"
@@ -88,11 +113,31 @@ extension SettingsStore {
         case .passcode: "Código de desbloqueo"
         case .passcodeHelp: "Escribe esta secuencia en cualquier lugar para desbloquear. Solo letras y números, mínimo 3 caracteres."
         case .savePasscode: "Guardar código"
-        case .passcodeInvalid: "Usa al menos 3 letras o números."
+        case .passcodeInvalid: "Usa solo 3–32 letras o números."
         case .passcodeSaved: "Código guardado."
+        case .passcodeMismatch: "Los códigos no coinciden."
+        case .newPasscode: "Nuevo código de desbloqueo"
+        case .confirmPasscode: "Confirmar código de desbloqueo"
         case .application: "Aplicación"
         case .showPreferencesOnLaunch: "Mostrar preferencias al abrir"
+        case .startAtLogin: "Iniciar Dont Touch vlv al iniciar sesión"
+        case .loginItemError: "No se pudo actualizar inicio de sesión. Revisa Ajustes del Sistema e inténtalo otra vez."
         case .menuBarIcon: "Icono de barra de menú"
+        case .keepMacAwake: "Mantener Mac despierta mientras Dont Touch vlv está activa"
+        case .keepMacAwakeDetail: "Evita reposo de sistema y pantalla. Puede usar más batería."
+        case .globalHotKey: "Atajo global para bloquear"
+        case .recordShortcut: "Haz clic y presiona un atajo con tecla modificadora."
+        case .clearShortcut: "Limpiar"
+        case .restoreDefaultShortcut: "Restaurar predeterminado"
+        case .automaticIdleLock: "Bloquear automáticamente tras inactividad"
+        case .lockAfterMinutes: "Bloquear después de"
+        case .minutes: "minutos"
+        case .sounds: "Sonidos"
+        case .lockSound: "Sonido al bloquear"
+        case .unlockSound: "Sonido al desbloquear"
+        case .soundNone: "Ninguno"
+        case .soundSoftChime: "Campana suave"
+        case .soundAlert: "Alerta"
         case .iconPairEye: "Ojo guardia"
         case .iconPairLock: "Candado abierto / cerrado"
         case .iconPairKeyboard: "Teclado"

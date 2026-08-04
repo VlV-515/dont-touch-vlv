@@ -5,14 +5,16 @@ import SwiftUI
 final class PreferencesWindowController: NSWindowController {
     private let settings: SettingsStore
     private let lockController: LockController
+    private let loginItemController: LoginItemController
     private let presentation = PreferencesPresentation()
 
-    init(settings: SettingsStore, lockController: LockController) {
+    init(settings: SettingsStore, lockController: LockController, loginItemController: LoginItemController) {
         self.settings = settings
         self.lockController = lockController
-        let rootView = PreferencesView(settings: settings, lockController: lockController, presentation: presentation)
+        self.loginItemController = loginItemController
+        let rootView = PreferencesView(settings: settings, lockController: lockController, loginItemController: loginItemController, presentation: presentation)
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 610, height: 570),
+            contentRect: NSRect(x: 0, y: 0, width: 650, height: 650),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -47,6 +49,7 @@ final class PreferencesPresentation: ObservableObject {
 private struct PreferencesView: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var lockController: LockController
+    @ObservedObject var loginItemController: LoginItemController
     @ObservedObject var presentation: PreferencesPresentation
 
     var body: some View {
@@ -63,19 +66,20 @@ private struct PreferencesView: View {
 
             Group {
                 switch presentation.selectedTab {
-                case .general: GeneralPane(settings: settings)
+                case .general: GeneralPane(settings: settings, loginItemController: loginItemController)
                 case .security: SecurityPane(settings: settings, lockController: lockController)
                 case .about: AboutPane(settings: settings)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(width: 610, height: 570)
+        .frame(width: 650, height: 650)
     }
 }
 
 private struct GeneralPane: View {
     @ObservedObject var settings: SettingsStore
+    @ObservedObject var loginItemController: LoginItemController
 
     var body: some View {
         Form {
@@ -90,6 +94,19 @@ private struct GeneralPane: View {
 
             Section(settings.t(.application)) {
                 Toggle(settings.t(.showPreferencesOnLaunch), isOn: $settings.showPreferencesOnLaunch)
+                Toggle(settings.t(.startAtLogin), isOn: Binding(
+                    get: { loginItemController.isEnabled },
+                    set: { loginItemController.setEnabled($0) }
+                ))
+                if loginItemController.hasError {
+                    Text(settings.t(.loginItemError))
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
+                Toggle(settings.t(.keepMacAwake), isOn: $settings.keepMacAwake)
+                Text(settings.t(.keepMacAwakeDetail))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
 
             Section(settings.t(.menuBarIcon)) {
@@ -127,22 +144,27 @@ private struct GeneralPane: View {
 private struct SecurityPane: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var lockController: LockController
-    @State private var editedPasscode = ""
+    @State private var newPasscode = ""
+    @State private var confirmedPasscode = ""
     @State private var validationMessage: String?
 
     var body: some View {
         Form {
             Section(settings.t(.passcode)) {
-                SecureField(settings.t(.passcode), text: $editedPasscode)
+                SecureField(settings.t(.newPasscode), text: $newPasscode)
                     .textFieldStyle(.roundedBorder)
-                    .onAppear { editedPasscode = settings.passcode }
+                SecureField(settings.t(.confirmPasscode), text: $confirmedPasscode)
+                    .textFieldStyle(.roundedBorder)
                 Text(settings.t(.passcodeHelp))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 HStack {
                     Button(settings.t(.savePasscode)) {
-                        if settings.updatePasscode(editedPasscode) {
-                            editedPasscode = settings.passcode
+                        if newPasscode != confirmedPasscode {
+                            validationMessage = settings.t(.passcodeMismatch)
+                        } else if settings.updatePasscode(newPasscode) {
+                            newPasscode = ""
+                            confirmedPasscode = ""
                             validationMessage = settings.t(.passcodeSaved)
                         } else {
                             validationMessage = settings.t(.passcodeInvalid)
@@ -152,6 +174,54 @@ private struct SecurityPane: View {
                         Text(validationMessage)
                             .font(.footnote)
                             .foregroundStyle(validationMessage == settings.t(.passcodeSaved) ? .green : .red)
+                    }
+                }
+            }
+
+            Section(settings.t(.globalHotKey)) {
+                HStack(spacing: 10) {
+                    ShortcutRecorder(
+                        shortcut: settings.globalHotKey,
+                        placeholder: settings.t(.recordShortcut),
+                        onChange: { settings.globalHotKey = $0 }
+                    )
+                    .frame(width: 180, height: 30)
+                    Button(settings.t(.clearShortcut)) {
+                        settings.globalHotKey = nil
+                    }
+                    Button(settings.t(.restoreDefaultShortcut)) {
+                        settings.globalHotKey = .defaultLock
+                    }
+                }
+                Text(settings.t(.recordShortcut))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section(settings.t(.automaticIdleLock)) {
+                Toggle(settings.t(.automaticIdleLock), isOn: $settings.idleLockEnabled)
+                HStack {
+                    Text(settings.t(.lockAfterMinutes))
+                    Picker(settings.t(.minutes), selection: $settings.idleLockMinutes) {
+                        ForEach(1...60, id: \.self) { minute in
+                            Text("\(minute)").tag(minute)
+                        }
+                    }
+                    .frame(width: 80)
+                    Text(settings.t(.minutes))
+                }
+                .disabled(!settings.idleLockEnabled)
+            }
+
+            Section(settings.t(.sounds)) {
+                Picker(settings.t(.lockSound), selection: $settings.lockSound) {
+                    ForEach(AppSound.allCases) { sound in
+                        Text(settings.title(for: sound)).tag(sound)
+                    }
+                }
+                Picker(settings.t(.unlockSound), selection: $settings.unlockSound) {
+                    ForEach(AppSound.allCases) { sound in
+                        Text(settings.title(for: sound)).tag(sound)
                     }
                 }
             }
@@ -172,6 +242,16 @@ private struct SecurityPane: View {
         }
         .formStyle(.grouped)
         .padding(16)
+    }
+}
+
+private extension SettingsStore {
+    func title(for sound: AppSound) -> String {
+        switch sound {
+        case .none: t(.soundNone)
+        case .softChime: t(.soundSoftChime)
+        case .alert: t(.soundAlert)
+        }
     }
 }
 

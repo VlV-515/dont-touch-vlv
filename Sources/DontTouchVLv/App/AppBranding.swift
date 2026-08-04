@@ -2,8 +2,8 @@ import AppKit
 
 enum AppBranding {
     static let displayName = "Dont Touch vlv"
-    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
-    static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.2.0"
+    static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"
     static let developerURL = URL(string: "https://github.com/VlV-515")!
     static let projectURL = URL(string: "https://github.com/VlV-515/dont-touch-vlv")!
     static let sourceForgeURL = URL(string: "https://sourceforge.net/projects/dont-touch-vlv/")!
