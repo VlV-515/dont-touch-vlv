@@ -46,7 +46,7 @@ swift build
 ## Links
 
 - [GitHub repository](https://github.com/VlV-515/dont-touch-vlv)
-- [SourceForge project](https://sourceforge.net/projects/dont-touch-vlv/)
+- [Planned SourceForge mirror](https://sourceforge.net/projects/dont-touch-vlv/)
 - [VLV on GitHub](https://github.com/VlV-515)
 - [MIT license](LICENSE)
 
