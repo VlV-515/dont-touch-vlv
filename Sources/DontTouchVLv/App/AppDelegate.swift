@@ -4,7 +4,8 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settings = SettingsStore()
     private let soundController = SoundController()
-    private lazy var lockController = LockController(settings: settings, soundController: soundController)
+    private let activityStore = ActivityStore()
+    private lazy var lockController = LockController(settings: settings, soundController: soundController, activityStore: activityStore)
     private lazy var loginItemController = LoginItemController(settings: settings)
     private let globalHotKeyController = GlobalHotKeyController()
     private lazy var idleLockMonitor = IdleLockMonitor(settings: settings)
@@ -136,7 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 settings: settings,
                 lockController: lockController,
                 loginItemController: loginItemController,
-                soundController: soundController
+                soundController: soundController,
+                activityStore: activityStore
             )
         }
         preferencesWindowController?.show(tab: tab)

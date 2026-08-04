@@ -7,23 +7,27 @@ final class PreferencesWindowController: NSWindowController {
     private let lockController: LockController
     private let loginItemController: LoginItemController
     private let soundController: SoundController
+    private let activityStore: ActivityStore
     private let presentation = PreferencesPresentation()
 
     init(
         settings: SettingsStore,
         lockController: LockController,
         loginItemController: LoginItemController,
-        soundController: SoundController
+        soundController: SoundController,
+        activityStore: ActivityStore
     ) {
         self.settings = settings
         self.lockController = lockController
         self.loginItemController = loginItemController
         self.soundController = soundController
+        self.activityStore = activityStore
         let rootView = PreferencesView(
             settings: settings,
             lockController: lockController,
             loginItemController: loginItemController,
             soundController: soundController,
+            activityStore: activityStore,
             presentation: presentation
         )
         let window = NSWindow(
@@ -50,7 +54,7 @@ final class PreferencesWindowController: NSWindowController {
 }
 
 enum PreferencesTab: String, CaseIterable, Identifiable {
-    case general, security, about
+    case general, security, activity, about
     var id: String { rawValue }
 }
 
@@ -64,6 +68,7 @@ private struct PreferencesView: View {
     @ObservedObject var lockController: LockController
     @ObservedObject var loginItemController: LoginItemController
     let soundController: SoundController
+    @ObservedObject var activityStore: ActivityStore
     @ObservedObject var presentation: PreferencesPresentation
 
     var body: some View {
@@ -71,6 +76,7 @@ private struct PreferencesView: View {
             Picker("", selection: $presentation.selectedTab) {
                 Label(settings.t(.general), systemImage: "gearshape").tag(PreferencesTab.general)
                 Label(settings.t(.security), systemImage: "lock.shield").tag(PreferencesTab.security)
+                Label(settings.t(.activity), systemImage: "list.bullet.rectangle").tag(PreferencesTab.activity)
                 Label(settings.t(.about), systemImage: "info.circle").tag(PreferencesTab.about)
             }
             .pickerStyle(.segmented)
@@ -82,12 +88,83 @@ private struct PreferencesView: View {
                 switch presentation.selectedTab {
                 case .general: GeneralPane(settings: settings, loginItemController: loginItemController)
                 case .security: SecurityPane(settings: settings, lockController: lockController, soundController: soundController)
+                case .activity: ActivityPane(settings: settings, activityStore: activityStore)
                 case .about: AboutPane(settings: settings)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: 650, height: 650)
+    }
+}
+
+private struct ActivityPane: View {
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var activityStore: ActivityStore
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(settings.t(.activityPrivacyDetail))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button(settings.t(.clearActivity), role: .destructive) {
+                    activityStore.clear()
+                }
+                .disabled(activityStore.sessions.isEmpty)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+
+            if activityStore.sessions.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "clock.badge.xmark")
+                        .font(.system(size: 28))
+                        .foregroundStyle(.secondary)
+                    Text(settings.t(.noActivity))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(activityStore.sessions) { session in
+                    Section {
+                        ForEach(session.entries) { entry in
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                Text(entry.date, format: .dateTime.hour().minute().second())
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 66, alignment: .leading)
+                                Text(settings.activityText(for: entry))
+                            }
+                        }
+                    } header: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(settings.t(.session))
+                            Text("\(settings.t(.started)): \(session.startedAt.formatted(date: .abbreviated, time: .shortened))" + (session.endedAt.map { " · \(settings.t(.ended)): \($0.formatted(date: .omitted, time: .shortened))" } ?? ""))
+                                .font(.caption)
+                                .textCase(nil)
+                        }
+                    }
+                }
+                .listStyle(.inset)
+            }
+        }
+    }
+}
+
+private extension SettingsStore {
+    func activityText(for entry: ActivityEntry) -> String {
+        switch entry.kind {
+        case .key: String(format: t(.keyPressed), entry.detail ?? "")
+        case .primaryClick: t(.primaryClick)
+        case .secondaryClick: t(.secondaryClick)
+        case .otherClick: t(.otherClick)
+        case .scrollUp: t(.scrollUp)
+        case .scrollDown: t(.scrollDown)
+        case .unlockAccepted: t(.unlockAccepted)
+        case .lockStopped: t(.lockStopped)
+        }
     }
 }
 

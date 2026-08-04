@@ -1,7 +1,7 @@
 import Foundation
 
 enum LocalizedKey {
-    case appName, general, security, about, language, passcode, passcodeHelp, savePasscode
+    case appName, general, security, activity, about, language, passcode, passcodeHelp, savePasscode
     case passcodeInvalid, passcodeSaved, passcodeMismatch, newPasscode, confirmPasscode
     case application, showPreferencesOnLaunch, startAtLogin, loginItemError, menuBarIcon
     case keepMacAwake, keepMacAwakeDetail
@@ -14,6 +14,8 @@ enum LocalizedKey {
     case lockedTitle, lockedSubtitle, unlockedTitle, unlockedSubtitle, version, createdBy
     case githubProfile, projectOnGitHub, sourceForge, mitLicense, copyright
     case privacy, privacyDetail, useCase, useCaseDetail
+    case noActivity, clearActivity, session, started, ended, keyPressed, primaryClick, secondaryClick
+    case otherClick, scrollUp, scrollDown, unlockAccepted, lockStopped, activityPrivacyDetail
 }
 
 extension SettingsStore {
@@ -39,6 +41,7 @@ extension SettingsStore {
         case .appName: "Dont Touch vlv"
         case .general: "General"
         case .security: "Security"
+        case .activity: "Activity"
         case .about: "About"
         case .language: "Language"
         case .passcode: "Unlock passcode"
@@ -101,6 +104,20 @@ extension SettingsStore {
         case .privacyDetail: "Your passcode stays on this Mac. Dont Touch vlv has no account, network service, or telemetry."
         case .useCase: "A focused input lock"
         case .useCaseDetail: "Lock mouse and keyboard input while you step away, clean a keyboard, or protect a presentation."
+        case .noActivity: "No completed lock sessions yet."
+        case .clearActivity: "Clear activity"
+        case .session: "Lock session"
+        case .started: "Started"
+        case .ended: "Ended"
+        case .keyPressed: "Key: %@"
+        case .primaryClick: "Primary click"
+        case .secondaryClick: "Secondary click"
+        case .otherClick: "Other mouse click"
+        case .scrollUp: "Scrolled up"
+        case .scrollDown: "Scrolled down"
+        case .unlockAccepted: "Unlock sequence accepted"
+        case .lockStopped: "Lock stopped"
+        case .activityPrivacyDetail: "Activity is saved only on this Mac. The correct unlock sequence is not recorded."
         }
     }
 
@@ -109,6 +126,7 @@ extension SettingsStore {
         case .appName: "Dont Touch vlv"
         case .general: "General"
         case .security: "Seguridad"
+        case .activity: "Actividad"
         case .about: "Acerca de"
         case .language: "Idioma"
         case .passcode: "Código de desbloqueo"
@@ -171,6 +189,20 @@ extension SettingsStore {
         case .privacyDetail: "Tu código se queda en esta Mac. Dont Touch vlv no tiene cuenta, servicio de red ni telemetría."
         case .useCase: "Bloqueo de entrada enfocado"
         case .useCaseDetail: "Bloquea teclado y mouse mientras te alejas, limpias un teclado o proteges una presentación."
+        case .noActivity: "Aún no hay sesiones de bloqueo terminadas."
+        case .clearActivity: "Borrar actividad"
+        case .session: "Sesión de bloqueo"
+        case .started: "Inicio"
+        case .ended: "Fin"
+        case .keyPressed: "Tecla: %@"
+        case .primaryClick: "Clic principal"
+        case .secondaryClick: "Clic secundario"
+        case .otherClick: "Otro clic del mouse"
+        case .scrollUp: "Desplazamiento hacia arriba"
+        case .scrollDown: "Desplazamiento hacia abajo"
+        case .unlockAccepted: "Secuencia de desbloqueo aceptada"
+        case .lockStopped: "Bloqueo detenido"
+        case .activityPrivacyDetail: "La actividad se guarda solo en esta Mac. La secuencia correcta no se registra."
         }
     }
 }

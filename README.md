@@ -22,6 +22,7 @@ No account. No cloud. No telemetry. No complicated workflow.
 - Configurable global lock shortcut, default `⌥⌘L`
 - Automatic idle lock, enabled by default after 5 minutes
 - Optional launch at login, keep-awake power assertion, and local lock/unlock sounds
+- Local activity history for each completed lock session, including blocked keys, shortcuts, clicks, and scroll attempts; the correct unlock sequence is never recorded
 - Menu bar controls, About screen, GitHub and SourceForge links
 - MIT licensed and easy to build locally
 
