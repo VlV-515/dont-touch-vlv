@@ -7,4 +7,4 @@ This project includes repository guidance for AI coding agents:
 - [Quality rules](../.codex/rules/quality.md): behavioral and validation rules
 - [Development skill](../.codex/skills/dont-touch-vlv-development/SKILL.md): repeatable maintenance workflow
 
-Agents must preserve the local-only security boundary, avoid unapproved bypasses, validate Swift changes, and state when global input behavior has not been manually tested in the packaged application.
+Agents must preserve the local-only security boundary, avoid unapproved bypasses, validate `swift build`, package through `./scripts/package-app.sh`, and state when global input, shortcuts, idle lock, power assertions, and sounds have not been manually tested in the packaged application.

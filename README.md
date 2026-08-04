@@ -15,10 +15,13 @@ No account. No cloud. No telemetry. No complicated workflow.
 - Native SwiftUI + AppKit app, built for macOS 13+
 - Blocks keyboard and mouse input through macOS Accessibility access
 - Default unlock sequence: `vlv`
-- Change the sequence in Security settings; letters and numbers, 3–32 characters
-- Full-screen lock view on every display
-- Center-screen unlock notification inspired by Screen size vlv
+- Confirm and save a new unlock sequence in Security; letters and numbers, 3–32 characters
+- Invisible lock: your screen stays normal while mouse and keyboard input are blocked
+- Center-screen notification only after a correct unlock
 - English and Spanish interface, with 🇺🇸 / 🇲🇽 language picker
+- Configurable global lock shortcut, default `⌥⌘L`
+- Automatic idle lock, enabled by default after 5 minutes
+- Optional launch at login, keep-awake power assertion, and local lock/unlock sounds
 - Menu bar controls, About screen, GitHub and SourceForge links
 - MIT licensed and easy to build locally
 
@@ -32,7 +35,7 @@ This is an input lock, not a macOS login-screen or encryption tool. Keep your pa
 swift build && ./scripts/package-app.sh && open "/Users/vlv/Sites/SideProjects/dont-touch-vlv/dist/Dont Touch vlv.app"
 ```
 
-The packaged app is ad-hoc signed for local use. The first launch opens preferences; grant Accessibility access, optionally change `vlv`, then press **Lock Now**.
+The packaged app is ad-hoc signed for local use. The first launch opens preferences; grant Accessibility access, confirm a new passcode only if changing `vlv`, then press **Lock Now**.
 
 ## Build from source
 
@@ -41,7 +44,7 @@ swift build
 ./scripts/package-app.sh
 ```
 
-`scripts/package-app.sh` generates the macOS icon, creates `dist/Dont Touch vlv.app`, and ad-hoc signs it.
+`scripts/package-app.sh` generates icon and local WAV sound assets, creates `dist/Dont Touch vlv.app`, and ad-hoc signs it.
 
 ## Links
 

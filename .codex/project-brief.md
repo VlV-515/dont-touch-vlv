@@ -5,7 +5,7 @@ Native macOS input-lock app. User starts a lock intentionally, keyboard and mous
 ## Product invariants
 
 - Visible product name: `Dont Touch vlv`
-- Version: `0.1.0`
+- Version: `0.2.0`
 - Default passcode: `vlv`
 - UI languages: English and Spanish, represented by 🇺🇸 / 🇲🇽
 - Local-first: no account, network calls, telemetry, remote unlock, or cloud sync
@@ -14,8 +14,9 @@ Native macOS input-lock app. User starts a lock intentionally, keyboard and mous
 ## Primary paths
 
 - `Sources/DontTouchVLv/Services/LockController.swift`: event tap and passcode matching
-- `Sources/DontTouchVLv/UI/LockScreenPresenter.swift`: lock overlay and unlock confirmation
+- `Sources/DontTouchVLv/UI/LockScreenPresenter.swift`: post-unlock notification only
 - `Sources/DontTouchVLv/UI/PreferencesView.swift`: settings and About UI
+- `Sources/DontTouchVLv/Services/`: local lock, login-item, hotkey, idle, power, and sound services
 - `scripts/package-app.sh`: app bundle and ad-hoc signing
 
 ## Validation

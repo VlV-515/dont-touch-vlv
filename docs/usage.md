@@ -3,17 +3,31 @@
 ## First lock
 
 1. Open **Security**.
-2. Keep default passcode `vlv`, or save a new sequence of letters and numbers.
+2. Keep default passcode `vlv`, or enter and confirm a new 3–32-character sequence of letters and numbers.
 3. Select **Lock Now**.
-4. A dark full-screen lock view appears on every display.
+4. Your display remains normal. Mouse and keyboard input are blocked invisibly.
 5. Type the passcode as a sequence. It is not shown on screen.
-6. Dont Touch vlv removes the lock and shows a short center-screen confirmation.
+6. Dont Touch vlv restores input and shows a short center-screen confirmation.
 
 The sequence may be typed with no active text field. Each captured key is blocked from the active application while locked.
+
+## Automatic and shortcut locks
+
+- Default global shortcut: `Option + Command + L`. Change, clear, or restore it in **Security**. A shortcut is not registered while input is locked.
+- **Automatically lock after inactivity** is enabled by default after 5 minutes. Choose 1–60 minutes. The app reads real macOS session idle time and checks every 10 seconds.
+- Choose local **None**, **Soft chime**, or **Alert** sounds separately for lock and unlock.
+
+## Keep awake
+
+**General → Keep Mac awake while Dont Touch vlv is running** is enabled by default. It uses macOS power assertions to prevent user-idle system and display sleep; it never moves the mouse or sends keys. Disable it when battery life matters. Inspect active assertions with:
+
+```bash
+pmset -g assertions
+```
 
 ## Safety notes
 
 - Test a new passcode before depending on it.
-- Keep the sequence memorable; current v0.1.0 does not include passcode recovery.
+- Keep the sequence memorable; v0.2.0 does not include passcode recovery.
 - This app is a focused input lock. It is not a substitute for macOS user accounts, FileVault, or Screen Lock.
 - Quitting the app stops the input lock. Keep the app running while locked.
