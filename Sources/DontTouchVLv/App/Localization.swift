@@ -7,7 +7,7 @@ enum LocalizedKey {
     case keepMacAwake, keepMacAwakeDetail
     case globalHotKey, recordShortcut, clearShortcut, restoreDefaultShortcut
     case automaticIdleLock, lockAfterMinutes, minutes
-    case sounds, lockSound, unlockSound, soundNone, soundSoftChime, soundAlert
+    case sounds, lockSound, unlockSound, playSound, soundNone, soundSoftChime, soundAlert
     case iconPairEye, iconPairLock, iconPairKeyboard, iconPairHand, iconPairPower
     case accessibility, accessibilityReady, accessibilityMissing, requestAccessibility
     case lockNow, readyToLock, locked, unlocked, preferences, aboutDontTouch, quit
@@ -66,6 +66,7 @@ extension SettingsStore {
         case .sounds: "Sounds"
         case .lockSound: "Lock sound"
         case .unlockSound: "Unlock sound"
+        case .playSound: "Play"
         case .soundNone: "None"
         case .soundSoftChime: "Soft chime"
         case .soundAlert: "Alert"
@@ -135,6 +136,7 @@ extension SettingsStore {
         case .sounds: "Sonidos"
         case .lockSound: "Sonido al bloquear"
         case .unlockSound: "Sonido al desbloquear"
+        case .playSound: "Reproducir"
         case .soundNone: "Ninguno"
         case .soundSoftChime: "Campana suave"
         case .soundAlert: "Alerta"

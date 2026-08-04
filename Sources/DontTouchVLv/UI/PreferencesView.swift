@@ -6,13 +6,26 @@ final class PreferencesWindowController: NSWindowController {
     private let settings: SettingsStore
     private let lockController: LockController
     private let loginItemController: LoginItemController
+    private let soundController: SoundController
     private let presentation = PreferencesPresentation()
 
-    init(settings: SettingsStore, lockController: LockController, loginItemController: LoginItemController) {
+    init(
+        settings: SettingsStore,
+        lockController: LockController,
+        loginItemController: LoginItemController,
+        soundController: SoundController
+    ) {
         self.settings = settings
         self.lockController = lockController
         self.loginItemController = loginItemController
-        let rootView = PreferencesView(settings: settings, lockController: lockController, loginItemController: loginItemController, presentation: presentation)
+        self.soundController = soundController
+        let rootView = PreferencesView(
+            settings: settings,
+            lockController: lockController,
+            loginItemController: loginItemController,
+            soundController: soundController,
+            presentation: presentation
+        )
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 650, height: 650),
             styleMask: [.titled, .closable, .miniaturizable],
@@ -50,6 +63,7 @@ private struct PreferencesView: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var lockController: LockController
     @ObservedObject var loginItemController: LoginItemController
+    let soundController: SoundController
     @ObservedObject var presentation: PreferencesPresentation
 
     var body: some View {
@@ -67,7 +81,7 @@ private struct PreferencesView: View {
             Group {
                 switch presentation.selectedTab {
                 case .general: GeneralPane(settings: settings, loginItemController: loginItemController)
-                case .security: SecurityPane(settings: settings, lockController: lockController)
+                case .security: SecurityPane(settings: settings, lockController: lockController, soundController: soundController)
                 case .about: AboutPane(settings: settings)
                 }
             }
@@ -144,6 +158,7 @@ private struct GeneralPane: View {
 private struct SecurityPane: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var lockController: LockController
+    let soundController: SoundController
     @State private var newPasscode = ""
     @State private var confirmedPasscode = ""
     @State private var validationMessage: String?
@@ -202,28 +217,30 @@ private struct SecurityPane: View {
                 Toggle(settings.t(.automaticIdleLock), isOn: $settings.idleLockEnabled)
                 HStack {
                     Text(settings.t(.lockAfterMinutes))
-                    Picker(settings.t(.minutes), selection: $settings.idleLockMinutes) {
-                        ForEach(1...60, id: \.self) { minute in
-                            Text("\(minute)").tag(minute)
-                        }
+                    Spacer(minLength: 16)
+                    Stepper(value: $settings.idleLockMinutes, in: 1...60) {
+                        Text("\(settings.idleLockMinutes) \(settings.t(.minutes))")
+                            .monospacedDigit()
+                            .frame(minWidth: 84, alignment: .trailing)
                     }
-                    .frame(width: 80)
-                    Text(settings.t(.minutes))
+                    .fixedSize()
                 }
                 .disabled(!settings.idleLockEnabled)
             }
 
             Section(settings.t(.sounds)) {
-                Picker(settings.t(.lockSound), selection: $settings.lockSound) {
-                    ForEach(AppSound.allCases) { sound in
-                        Text(settings.title(for: sound)).tag(sound)
-                    }
-                }
-                Picker(settings.t(.unlockSound), selection: $settings.unlockSound) {
-                    ForEach(AppSound.allCases) { sound in
-                        Text(settings.title(for: sound)).tag(sound)
-                    }
-                }
+                SoundSettingRow(
+                    title: settings.t(.lockSound),
+                    selection: $settings.lockSound,
+                    settings: settings,
+                    soundController: soundController
+                )
+                SoundSettingRow(
+                    title: settings.t(.unlockSound),
+                    selection: $settings.unlockSound,
+                    settings: settings,
+                    soundController: soundController
+                )
             }
 
             Section {
@@ -242,6 +259,35 @@ private struct SecurityPane: View {
         }
         .formStyle(.grouped)
         .padding(16)
+    }
+}
+
+private struct SoundSettingRow: View {
+    let title: String
+    @Binding var selection: AppSound
+    @ObservedObject var settings: SettingsStore
+    let soundController: SoundController
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title)
+            Spacer(minLength: 12)
+            Picker(title, selection: $selection) {
+                ForEach(AppSound.allCases) { sound in
+                    Text(settings.title(for: sound)).tag(sound)
+                }
+            }
+            .labelsHidden()
+            .frame(width: 140)
+
+            Button(settings.t(.playSound)) {
+                soundController.play(selection)
+            }
+            .disabled(selection == .none)
+        }
+        .onChange(of: selection) { sound in
+            soundController.play(sound)
+        }
     }
 }
 

@@ -135,7 +135,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             preferencesWindowController = PreferencesWindowController(
                 settings: settings,
                 lockController: lockController,
-                loginItemController: loginItemController
+                loginItemController: loginItemController,
+                soundController: soundController
             )
         }
         preferencesWindowController?.show(tab: tab)
