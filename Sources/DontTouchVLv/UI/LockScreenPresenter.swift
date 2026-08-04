@@ -126,9 +126,12 @@ final class UnlockNotificationPresenter {
                 context.duration = 0.22
                 panel.animator().alphaValue = 0
             } completionHandler: {
-                panel.close()
-                if self?.panel === panel {
-                    self?.panel = nil
+                Task { @MainActor [weak self, weak panel] in
+                    guard let self, let panel else { return }
+                    panel.close()
+                    if self.panel === panel {
+                        self.panel = nil
+                    }
                 }
             }
         }
