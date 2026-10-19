@@ -224,6 +224,20 @@ final class SettingsStore: ObservableObject {
             || (scheduleDays.contains(yesterday) && now < end)
     }
 
+    /// Next moment the schedule flips between inside and outside, scanning up to 8 days ahead at minute resolution.
+    func nextScheduleTransition(after date: Date = Date(), calendar: Calendar = .current) -> Date? {
+        guard scheduleEnabled else { return nil }
+        let current = isWithinSchedule(at: date, calendar: calendar)
+        guard let minuteStart = calendar.dateInterval(of: .minute, for: date)?.start else { return nil }
+        for offset in 1...(8 * 24 * 60) {
+            guard let candidate = calendar.date(byAdding: .minute, value: offset, to: minuteStart) else { return nil }
+            if isWithinSchedule(at: candidate, calendar: calendar) != current {
+                return candidate
+            }
+        }
+        return nil
+    }
+
     private static func boundedDayMinutes(_ value: Int) -> Int {
         min(max(value, 0), 24 * 60 - 1)
     }

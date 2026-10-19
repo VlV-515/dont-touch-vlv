@@ -18,6 +18,7 @@ enum LocalizedKey {
     case otherClick, scrollUp, scrollDown, unlockAccepted, lockStopped, activityPrivacyDetail
     case schedule, scheduleEnabled, scheduleDetail, scheduleDays, scheduleHours, scheduleFrom, scheduleTo
     case scheduleOvernight, scheduleNoDays, scheduleActiveNow, scheduleInactiveNow
+    case scheduleMenuOff, scheduleMenuStartsIn, scheduleMenuEndsIn
 }
 
 extension SettingsStore {
@@ -26,6 +27,23 @@ extension SettingsStore {
         case .english: english(key)
         case .spanish: spanish(key)
         }
+    }
+
+    /// Menu bar status line for the schedule; a countdown only while the schedule is enabled.
+    func scheduleMenuTitle(now: Date = Date()) -> String {
+        guard scheduleEnabled, let transition = nextScheduleTransition(after: now) else {
+            return t(.scheduleMenuOff)
+        }
+        let formatter = DateComponentsFormatter()
+        var calendar = Calendar.current
+        calendar.locale = Locale(identifier: language.rawValue)
+        formatter.calendar = calendar
+        formatter.allowedUnits = [.day, .hour, .minute]
+        formatter.unitsStyle = .short
+        formatter.maximumUnitCount = 2
+        let seconds = max(60, ceil(transition.timeIntervalSince(now) / 60) * 60)
+        let duration = formatter.string(from: seconds) ?? ""
+        return String(format: t(isWithinSchedule(at: now) ? .scheduleMenuEndsIn : .scheduleMenuStartsIn), duration)
     }
 
     func title(for iconPair: MenuBarIconPair) -> String {
@@ -131,6 +149,9 @@ extension SettingsStore {
         case .scheduleNoDays: "Select at least one day, or automatic lock will never run."
         case .scheduleActiveNow: "Inside schedule: automatic lock is active."
         case .scheduleInactiveNow: "Outside schedule: automatic lock is paused."
+        case .scheduleMenuOff: "Schedule not active"
+        case .scheduleMenuStartsIn: "Schedule starts in %@"
+        case .scheduleMenuEndsIn: "Schedule active, ends in %@"
         }
     }
 
@@ -227,6 +248,9 @@ extension SettingsStore {
         case .scheduleNoDays: "Selecciona al menos un día, o el bloqueo automático nunca se ejecutará."
         case .scheduleActiveNow: "Dentro del horario: bloqueo automático activo."
         case .scheduleInactiveNow: "Fuera del horario: bloqueo automático en pausa."
+        case .scheduleMenuOff: "Horario no activo"
+        case .scheduleMenuStartsIn: "El horario inicia en %@"
+        case .scheduleMenuEndsIn: "Horario activo, termina en %@"
         }
     }
 }

@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let keepAwakeController = KeepAwakeController()
     private var statusItem: NSStatusItem?
     private var preferencesWindowController: PreferencesWindowController?
+    private var scheduleMenuItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -60,6 +61,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         stateItem.isEnabled = false
         menu.addItem(stateItem)
+
+        let item = NSMenuItem(title: settings.scheduleMenuTitle(), action: nil, keyEquivalent: "")
+        item.isEnabled = false
+        menu.addItem(item)
+        scheduleMenuItem = item
+        menu.delegate = self
 
         let hotKey = settings.globalHotKey?.displayString ?? ""
         let lockTitle = hotKey.count <= 8 && !hotKey.isEmpty ? "\(settings.t(.lockNow)) (\(hotKey))" : settings.t(.lockNow)
@@ -158,5 +165,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         globalHotKeyController.register(lockController.isLocked ? nil : settings.globalHotKey)
         idleLockMonitor.update(isLocked: lockController.isLocked)
         keepAwakeController.setEnabled(settings.keepMacAwake)
+    }
+}
+
+extension AppDelegate: NSMenuDelegate {
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        scheduleMenuItem?.title = settings.scheduleMenuTitle()
     }
 }
