@@ -37,7 +37,7 @@ final class IdleLockMonitor {
     }
 
     private func checkIdleTime() {
-        guard settings.idleLockEnabled, !isLocked else { return }
+        guard settings.idleLockEnabled, !isLocked, settings.isWithinSchedule() else { return }
         let seconds = CGEventSource.secondsSinceLastEventType(
             .combinedSessionState,
             eventType: CGEventType(rawValue: UInt32.max)!

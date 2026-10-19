@@ -54,7 +54,7 @@ final class PreferencesWindowController: NSWindowController {
 }
 
 enum PreferencesTab: String, CaseIterable, Identifiable {
-    case general, security, activity, about
+    case general, security, schedule, activity, about
     var id: String { rawValue }
 }
 
@@ -76,6 +76,7 @@ private struct PreferencesView: View {
             Picker("", selection: $presentation.selectedTab) {
                 Label(settings.t(.general), systemImage: "gearshape").tag(PreferencesTab.general)
                 Label(settings.t(.security), systemImage: "lock.shield").tag(PreferencesTab.security)
+                Label(settings.t(.schedule), systemImage: "calendar.badge.clock").tag(PreferencesTab.schedule)
                 Label(settings.t(.activity), systemImage: "list.bullet.rectangle").tag(PreferencesTab.activity)
                 Label(settings.t(.about), systemImage: "info.circle").tag(PreferencesTab.about)
             }
@@ -88,6 +89,7 @@ private struct PreferencesView: View {
                 switch presentation.selectedTab {
                 case .general: GeneralPane(settings: settings, loginItemController: loginItemController)
                 case .security: SecurityPane(settings: settings, lockController: lockController, soundController: soundController)
+                case .schedule: SchedulePane(settings: settings)
                 case .activity: ActivityPane(settings: settings, activityStore: activityStore)
                 case .about: AboutPane(settings: settings)
                 }
@@ -95,6 +97,109 @@ private struct PreferencesView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: 650, height: 650)
+    }
+}
+
+private struct SchedulePane: View {
+    @ObservedObject var settings: SettingsStore
+
+    /// Monday-first weekday numbers using Calendar's 1 = Sunday convention.
+    private let orderedWeekdays = [2, 3, 4, 5, 6, 7, 1]
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(settings.t(.scheduleEnabled), isOn: $settings.scheduleEnabled)
+                Text(settings.t(.scheduleDetail))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section(settings.t(.scheduleDays)) {
+                HStack(spacing: 8) {
+                    ForEach(orderedWeekdays, id: \.self) { weekday in
+                        Toggle(weekdayName(weekday), isOn: dayBinding(weekday))
+                            .toggleStyle(.button)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                if settings.scheduleDays.isEmpty {
+                    Text(settings.t(.scheduleNoDays))
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+            }
+            .disabled(!settings.scheduleEnabled)
+
+            Section(settings.t(.scheduleHours)) {
+                DatePicker(
+                    settings.t(.scheduleFrom),
+                    selection: timeBinding(\.scheduleStartMinutes),
+                    displayedComponents: .hourAndMinute
+                )
+                DatePicker(
+                    settings.t(.scheduleTo),
+                    selection: timeBinding(\.scheduleEndMinutes),
+                    displayedComponents: .hourAndMinute
+                )
+                if settings.scheduleEndMinutes < settings.scheduleStartMinutes {
+                    Text(settings.t(.scheduleOvernight))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(!settings.scheduleEnabled)
+
+            if settings.scheduleEnabled {
+                Section {
+                    let active = settings.isWithinSchedule()
+                    Label(
+                        settings.t(active ? .scheduleActiveNow : .scheduleInactiveNow),
+                        systemImage: active ? "checkmark.circle.fill" : "pause.circle.fill"
+                    )
+                    .foregroundStyle(active ? .green : .orange)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .padding(16)
+        .environment(\.locale, Locale(identifier: settings.language.rawValue))
+    }
+
+    private func weekdayName(_ weekday: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: settings.language.rawValue)
+        return calendar.shortWeekdaySymbols[weekday - 1].capitalized
+    }
+
+    private func dayBinding(_ weekday: Int) -> Binding<Bool> {
+        Binding(
+            get: { settings.scheduleDays.contains(weekday) },
+            set: { isOn in
+                if isOn {
+                    settings.scheduleDays.insert(weekday)
+                } else {
+                    settings.scheduleDays.remove(weekday)
+                }
+            }
+        )
+    }
+
+    private func timeBinding(_ keyPath: ReferenceWritableKeyPath<SettingsStore, Int>) -> Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(
+                    bySettingHour: settings[keyPath: keyPath] / 60,
+                    minute: settings[keyPath: keyPath] % 60,
+                    second: 0,
+                    of: Date()
+                ) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                settings[keyPath: keyPath] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            }
+        )
     }
 }
 

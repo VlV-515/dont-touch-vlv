@@ -49,7 +49,14 @@ final class SettingsStore: ObservableObject {
         static let globalHotKey = "globalHotKey"
         static let lockSound = "lockSound"
         static let unlockSound = "unlockSound"
+        static let scheduleEnabled = "scheduleEnabled"
+        static let scheduleDays = "scheduleDays"
+        static let scheduleStartMinutes = "scheduleStartMinutes"
+        static let scheduleEndMinutes = "scheduleEndMinutes"
     }
+
+    /// Calendar weekday numbers (1 = Sunday ... 7 = Saturday), Monday through Friday.
+    static let defaultScheduleDays: Set<Int> = [2, 3, 4, 5, 6]
 
     @Published var language: AppLanguage {
         didSet {
@@ -120,6 +127,40 @@ final class SettingsStore: ObservableObject {
             onChange?()
         }
     }
+    @Published var scheduleEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(scheduleEnabled, forKey: Key.scheduleEnabled)
+            onChange?()
+        }
+    }
+    @Published var scheduleDays: Set<Int> {
+        didSet {
+            UserDefaults.standard.set(scheduleDays.sorted(), forKey: Key.scheduleDays)
+            onChange?()
+        }
+    }
+    @Published var scheduleStartMinutes: Int {
+        didSet {
+            let bounded = Self.boundedDayMinutes(scheduleStartMinutes)
+            if scheduleStartMinutes != bounded {
+                scheduleStartMinutes = bounded
+                return
+            }
+            UserDefaults.standard.set(scheduleStartMinutes, forKey: Key.scheduleStartMinutes)
+            onChange?()
+        }
+    }
+    @Published var scheduleEndMinutes: Int {
+        didSet {
+            let bounded = Self.boundedDayMinutes(scheduleEndMinutes)
+            if scheduleEndMinutes != bounded {
+                scheduleEndMinutes = bounded
+                return
+            }
+            UserDefaults.standard.set(scheduleEndMinutes, forKey: Key.scheduleEndMinutes)
+            onChange?()
+        }
+    }
     @Published private(set) var passcode: String
     var onChange: (() -> Void)?
 
@@ -134,6 +175,10 @@ final class SettingsStore: ObservableObject {
         globalHotKey = defaults.data(forKey: Key.globalHotKey).flatMap { try? JSONDecoder().decode(HotKeyShortcut.self, from: $0) } ?? .defaultLock
         lockSound = AppSound(rawValue: defaults.string(forKey: Key.lockSound) ?? "none") ?? .none
         unlockSound = AppSound(rawValue: defaults.string(forKey: Key.unlockSound) ?? "none") ?? .none
+        scheduleEnabled = defaults.object(forKey: Key.scheduleEnabled) as? Bool ?? false
+        scheduleDays = (defaults.array(forKey: Key.scheduleDays) as? [Int]).map { Set($0.filter { (1...7).contains($0) }) } ?? Self.defaultScheduleDays
+        scheduleStartMinutes = Self.boundedDayMinutes(defaults.object(forKey: Key.scheduleStartMinutes) as? Int ?? 8 * 60)
+        scheduleEndMinutes = Self.boundedDayMinutes(defaults.object(forKey: Key.scheduleEndMinutes) as? Int ?? 20 * 60)
         passcode = Self.sanitize(defaults.string(forKey: Key.passcode) ?? "vlv")
         if passcode.isEmpty {
             passcode = "vlv"
@@ -158,6 +203,29 @@ final class SettingsStore: ObservableObject {
     static func isValidPasscode(_ value: String) -> Bool {
         let cleaned = sanitize(value)
         return value.count == cleaned.count && cleaned.count >= 3 && cleaned.count <= 32
+    }
+
+    /// True when automatic locking is allowed at `date`. Always true while the schedule is off.
+    /// A window whose end is earlier than its start (e.g. 22:00-06:00) belongs to the day it starts on.
+    func isWithinSchedule(at date: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard scheduleEnabled else { return true }
+        let parts = calendar.dateComponents([.weekday, .hour, .minute], from: date)
+        guard let weekday = parts.weekday, let hour = parts.hour, let minute = parts.minute else { return true }
+        let now = hour * 60 + minute
+        let start = scheduleStartMinutes
+        let end = scheduleEndMinutes
+        let yesterday = weekday == 1 ? 7 : weekday - 1
+
+        if start == end { return scheduleDays.contains(weekday) }
+        if start < end {
+            return scheduleDays.contains(weekday) && now >= start && now < end
+        }
+        return (scheduleDays.contains(weekday) && now >= start)
+            || (scheduleDays.contains(yesterday) && now < end)
+    }
+
+    private static func boundedDayMinutes(_ value: Int) -> Int {
+        min(max(value, 0), 24 * 60 - 1)
     }
 
     private static func boundedIdleMinutes(_ value: Int) -> Int {

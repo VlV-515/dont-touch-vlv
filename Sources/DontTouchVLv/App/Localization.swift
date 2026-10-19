@@ -16,6 +16,8 @@ enum LocalizedKey {
     case privacy, privacyDetail, useCase, useCaseDetail
     case noActivity, clearActivity, session, started, ended, keyPressed, primaryClick, secondaryClick
     case otherClick, scrollUp, scrollDown, unlockAccepted, lockStopped, activityPrivacyDetail
+    case schedule, scheduleEnabled, scheduleDetail, scheduleDays, scheduleHours, scheduleFrom, scheduleTo
+    case scheduleOvernight, scheduleNoDays, scheduleActiveNow, scheduleInactiveNow
 }
 
 extension SettingsStore {
@@ -118,6 +120,17 @@ extension SettingsStore {
         case .unlockAccepted: "Unlock sequence accepted"
         case .lockStopped: "Lock stopped"
         case .activityPrivacyDetail: "Activity is saved only on this Mac. The correct unlock sequence is not recorded."
+        case .schedule: "Schedule"
+        case .scheduleEnabled: "Only lock automatically during this schedule"
+        case .scheduleDetail: "Applies to automatic lock after inactivity. Lock Now and the global shortcut always work, and an active lock is never ended by the schedule."
+        case .scheduleDays: "Days"
+        case .scheduleHours: "Hours"
+        case .scheduleFrom: "From"
+        case .scheduleTo: "To"
+        case .scheduleOvernight: "The end time is earlier than the start, so the schedule continues into the next morning."
+        case .scheduleNoDays: "Select at least one day, or automatic lock will never run."
+        case .scheduleActiveNow: "Inside schedule: automatic lock is active."
+        case .scheduleInactiveNow: "Outside schedule: automatic lock is paused."
         }
     }
 
@@ -203,6 +216,17 @@ extension SettingsStore {
         case .unlockAccepted: "Secuencia de desbloqueo aceptada"
         case .lockStopped: "Bloqueo detenido"
         case .activityPrivacyDetail: "La actividad se guarda solo en esta Mac. La secuencia correcta no se registra."
+        case .schedule: "Horario"
+        case .scheduleEnabled: "Bloquear automáticamente solo en este horario"
+        case .scheduleDetail: "Aplica al bloqueo automático por inactividad. Bloquear ahora y el atajo global siempre funcionan, y el horario nunca termina un bloqueo activo."
+        case .scheduleDays: "Días"
+        case .scheduleHours: "Horas"
+        case .scheduleFrom: "Desde"
+        case .scheduleTo: "Hasta"
+        case .scheduleOvernight: "La hora final es anterior a la inicial, así que el horario continúa hasta la mañana siguiente."
+        case .scheduleNoDays: "Selecciona al menos un día, o el bloqueo automático nunca se ejecutará."
+        case .scheduleActiveNow: "Dentro del horario: bloqueo automático activo."
+        case .scheduleInactiveNow: "Fuera del horario: bloqueo automático en pausa."
         }
     }
 }
