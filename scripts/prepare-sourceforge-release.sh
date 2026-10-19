@@ -4,7 +4,7 @@ set -euo pipefail
 APP_NAME="Dont-Touch-vlv"
 APP_BUNDLE_NAME="Dont Touch vlv"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${1:-1.0.0}"
+VERSION="${1:-1.1.0}"
 TAG="v$VERSION"
 DIST_DIR="$ROOT_DIR/dist"
 SOURCEFORGE_DIR="$DIST_DIR/sourceforge/$TAG"
