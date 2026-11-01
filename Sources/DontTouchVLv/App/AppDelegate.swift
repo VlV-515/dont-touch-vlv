@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var preferencesWindowController: PreferencesWindowController?
     private var scheduleMenuItem: NSMenuItem?
+    private var scheduleTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -25,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItemController.synchronizeWithSettings()
         refreshServices()
         configureStatusItem()
+        startScheduleTimer()
 
         if settings.showPreferencesOnLaunch {
             showPreferences()
@@ -34,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         globalHotKeyController.unregister()
         idleLockMonitor.stop()
+        scheduleTimer?.invalidate()
         keepAwakeController.releaseAssertions()
         lockController.stopLocking()
     }
@@ -164,7 +167,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshServices() {
         globalHotKeyController.register(lockController.isLocked ? nil : settings.globalHotKey)
         idleLockMonitor.update(isLocked: lockController.isLocked)
-        keepAwakeController.setEnabled(settings.keepMacAwake)
+        keepAwakeController.setEnabled(settings.keepMacAwake && settings.isWithinSchedule())
+    }
+
+    /// Keep-awake follows the schedule, so re-evaluate it as time passes.
+    private func startScheduleTimer() {
+        scheduleTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.keepAwakeController.setEnabled(self.settings.keepMacAwake && self.settings.isWithinSchedule())
+            }
+        }
     }
 }
 
