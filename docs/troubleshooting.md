@@ -41,4 +41,4 @@ python3 scripts/generate-app-icon.py
 
 ## App was not available after locking
 
-Type the exact passcode. The factory passcode is `vlv`. If input remains locked after a crash, quit Dont Touch vlv from another macOS session or restart the Mac; v1.1.0 does not persist a lock across app termination.
+Type the exact passcode. The factory passcode is `vlv`. If input remains locked after a crash, quit Dont Touch vlv from another macOS session or restart the Mac; v1.1.1 does not persist a lock across app termination.

@@ -7,7 +7,7 @@
 <p align="center"><strong>Lock Mac input. Unlock with your own sequence.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/VlV-515/dont-touch-vlv/releases/tag/v1.1.0">Download v1.1.0</a>
+  <a href="https://github.com/VlV-515/dont-touch-vlv/releases/tag/v1.1.1">Download v1.1.1</a>
   · macOS 13+
   · MIT
 </p>
@@ -27,7 +27,7 @@ No account. No cloud. No telemetry. No complicated workflow.
 - English and Spanish interface, with 🇺🇸 / 🇲🇽 language picker
 - Configurable global lock shortcut, default `⌥⌘L`
 - Automatic idle lock, enabled by default after 5 minutes
-- Optional weekly schedule (days and hours) for automatic lock, with a countdown in the menu bar menu
+- Optional weekly schedule (days and hours) for automatic lock and keep-awake, with a countdown in the menu bar menu
 - Optional launch at login, keep-awake power assertion, and local lock/unlock sounds
 - Local activity history for each completed lock session, including blocked keys, shortcuts, clicks, and scroll attempts; the correct unlock sequence is never recorded
 - Menu bar controls, About screen, GitHub and SourceForge links

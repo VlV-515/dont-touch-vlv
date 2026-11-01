@@ -5,7 +5,7 @@ Native macOS input-lock app. User starts a lock intentionally, keyboard and mous
 ## Product invariants
 
 - Visible product name: `Dont Touch vlv`
-- Version: `1.1.0`
+- Version: `1.1.1`
 - Default passcode: `vlv`
 - UI languages: English and Spanish, represented by 🇺🇸 / 🇲🇽
 - Local-first: no account, network calls, telemetry, remote unlock, or cloud sync
@@ -27,6 +27,6 @@ bash -n scripts/package-app.sh
 git diff --check
 ```
 
-Release artifacts use `./scripts/package-release.sh 1.1.0`; prepare the local SourceForge upload folder with `./scripts/prepare-sourceforge-release.sh 1.0.0`.
+Release artifacts use `./scripts/package-release.sh 1.1.1`; prepare the local SourceForge upload folder with `./scripts/prepare-sourceforge-release.sh 1.1.1`.
 
 Manual acceptance needs packaged-app Accessibility permission, one lock/unlock cycle, a changed passcode, every attached display, and both languages.
