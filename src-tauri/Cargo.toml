@@ -1,0 +1,21 @@
+[package]
+name = "preferences"
+description = "Preferences window, started by the background app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dtvlv-core = { path = "../crates/core" }
+dtvlv-macos = { path = "../crates/macos" }
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+block2 = "0.6"
+chrono = "0.4"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"

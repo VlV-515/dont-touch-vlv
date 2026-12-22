@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Dont Touch vlv",
+  "mainBinaryName": "preferences",
+  "version": "../package.json",
+  "identifier": "dev.vlv.donttouchvlv",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1431",
+    "beforeBuildCommand": "npm run build && cargo build --release --package dont-touch-vlv",
+    "frontendDist": "../build"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "category": "Utility",
+    "copyright": "Copyright © 2026 VLV. Released under the MIT License.",
+    "resources": { "../Support/Sounds/*.wav": "Sounds/" },
+    "icon": ["../Support/AppIcon.icns", "../Support/AppIcon.png"],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "files": { "MacOS/Dont-Touch-vlv": "../target/release/dont-touch-vlv" }
+    }
+  }
+}
