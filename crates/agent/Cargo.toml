@@ -1,0 +1,19 @@
+[package]
+name = "dont-touch-vlv"
+description = "Locks the keyboard and the mouse of a Mac until a code is typed"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dtvlv-core = { path = "../core" }
+dtvlv-macos = { path = "../macos" }
+block2 = "0.6"
+chrono = "0.4"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-io-kit = "0.3"
