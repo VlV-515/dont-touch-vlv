@@ -30,4 +30,4 @@ Version 2.0.0 replaces SwiftUI and AppKit with Rust, and Preferences with Tauri 
 
 Shortcuts show the symbol of arrows and other special keys, where Swift showed a number. Codes with accents are saved without them, and letters that a keyboard cannot type here are rejected. The keypad is not in the comparison, because version 1 did not read it.
 
-To repeat it, copy the files of `legacy/swift/Sources` to a folder, apply `harness/sources.patch`, add `harness/main.swift`, and compile everything with `swiftc`.
+To repeat it, copy the files of `legacy/swift/Sources`, except `DontTouchVLvMain.swift`, to a folder, apply `harness/sources.patch`, add `harness/main.swift`, and compile everything with `swiftc`.
