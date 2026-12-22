@@ -3,7 +3,7 @@
 ## Requirements
 
 - macOS 13 Ventura or later
-- Xcode command-line tools, or Xcode
+- To build: a current stable Rust, Node.js 22, and the Xcode command-line tools
 - Accessibility permission for the packaged app
 
 ## Build
@@ -11,16 +11,16 @@
 From repository root:
 
 ```bash
-swift build
+npm ci
 ./scripts/package-app.sh
 open "dist/Dont Touch vlv.app"
 ```
 
-The package script builds release mode, regenerates `Assets/AppIcon.icns` and bundled local WAV sounds, creates `dist/Dont Touch vlv.app`, then applies an ad-hoc signature. This signature is suitable for local use only; it is not Developer ID notarization.
+The package script builds both executables in release mode, creates `dist/Dont Touch vlv.app`, then applies an ad-hoc signature. This signature is suitable for local use only; it is not Developer ID notarization.
 
 ## Optional login item
 
-In **General**, enable **Start Dont Touch vlv at login**. The app uses macOS `SMAppService.mainApp`; if macOS rejects the change, the localized error remains visible and no preference is silently changed.
+In **General**, enable **Start Dont Touch vlv at login**. The app uses macOS `SMAppService.mainApp`; if macOS rejects the change, the app says so and turns the setting off. macOS may also ask you to allow it in **System Settings → General → Login Items**.
 
 ## Grant Accessibility access
 

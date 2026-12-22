@@ -1,0 +1,86 @@
+--- a/ActivityStore.swift
++++ b/ActivityStore.swift
+@@ -71,7 +71,7 @@
+ final class ActivityStore: ObservableObject {
+     @Published private(set) var sessions: [ActivitySession] = []
+ 
+-    private var activeSession: ActivitySession?
++    var activeSession: ActivitySession?
+     private let fileURL: URL
+ 
+     init(fileManager: FileManager = .default) {
+@@ -130,7 +130,7 @@
+         sessions = savedSessions
+     }
+ 
+-    private func save() {
++    private func save() { if true { return }
+         guard let data = try? JSONEncoder().encode(sessions) else { return }
+         do {
+             try FileManager.default.createDirectory(
+--- a/Localization.swift
++++ b/Localization.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ 
+-enum LocalizedKey {
++enum LocalizedKey: CaseIterable {
+     case appName, general, security, activity, about, language, passcode, passcodeHelp, savePasscode
+     case passcodeInvalid, passcodeSaved, passcodeMismatch, newPasscode, confirmPasscode
+     case application, showPreferencesOnLaunch, startAtLogin, loginItemError, menuBarIcon
+--- a/LockController.swift
++++ b/LockController.swift
+@@ -8,7 +8,7 @@
+ 
+ @MainActor
+ final class LockController: ObservableObject {
+-    @Published private(set) var isLocked = false
++    @Published var isLocked = false
+     var onStateChange: (() -> Void)?
+ 
+     private let settings: SettingsStore
+@@ -17,7 +17,7 @@
+     private let soundController: SoundController
+     private var eventTap: CFMachPort?
+     private var eventTapSource: CFRunLoopSource?
+-    private var typedPasscode = ""
++    var typedPasscode = ""
+ 
+     init(settings: SettingsStore, soundController: SoundController, activityStore: ActivityStore) {
+         self.settings = settings
+@@ -61,7 +61,7 @@
+         activityStore.finishSession(with: .unlockAccepted)
+         stopLocking(finalizeActivity: false)
+         soundController.play(settings.unlockSound)
+-        notificationPresenter.show()
++        
+     }
+ 
+     private func installEventTap() -> Bool {
+@@ -132,7 +132,7 @@
+         return nil
+     }
+ 
+-    private func recordKey(_ key: String, character: Character?) {
++    func recordKey(_ key: String, character: Character?) {
+         guard isLocked else { return }
+         activityStore.record(kind: .key, detail: key)
+         if let character {
+@@ -146,7 +146,7 @@
+         }
+     }
+ 
+-    private func accept(character: Character) {
++    func accept(character: Character) {
+         guard isLocked else { return }
+         let passcode = settings.passcode
+         typedPasscode.append(character)
+@@ -159,7 +159,7 @@
+     }
+ }
+ 
+-private enum KeyCodeTranslator {
++enum KeyCodeTranslator {
+     private static let characters: [Int64: Character] = [
+         0: "a", 1: "s", 2: "d", 3: "f", 4: "h", 5: "g", 6: "z", 7: "x", 8: "c", 9: "v",
+         11: "b", 12: "q", 13: "w", 14: "e", 15: "r", 16: "y", 17: "t", 18: "1", 19: "2",
