@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Minus, Play, Plus, RotateCcw, X } from '@lucide/svelte';
-  import { actions, t } from '../lib/app.svelte';
+  import { actions, leaveField, t } from '../lib/app.svelte';
   import { spoken, type TextKey } from '../lib/logic';
   import type { Sound, State } from '../lib/types';
   import Segments from './Segments.svelte';
@@ -27,6 +27,12 @@
     if (!(await actions.passcode(code))) return void (message = 'passcodeInvalid');
     code = repeated = '';
     message = 'passcodeSaved';
+    leaveField();
+  }
+
+  function record() {
+    leaveField();
+    void actions.record(!app.recording);
   }
 </script>
 
@@ -55,7 +61,7 @@
         <span class="muted">{t('notSet')}</span>
       {/if}
       <span class="buttons">
-        <button class="button record" onclick={() => void actions.record(!app.recording)}>{t(app.recording ? 'cancel' : 'record')}</button>
+        <button class="button record" onclick={record}>{t(app.recording ? 'cancel' : 'record')}</button>
         <button class="icon-button" aria-label={t('restoreDefaultShortcut')} title={t('restoreDefaultShortcut')} disabled={app.recording} onclick={actions.restoreShortcut}><RotateCcw size={15} /></button>
         <button class="icon-button" aria-label={t('clearShortcut')} title={t('clearShortcut')} disabled={!app.shortcut.length || app.recording} onclick={actions.clearShortcut}><X size={16} /></button>
       </span>

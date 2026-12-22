@@ -160,8 +160,8 @@ texts! {
         "Bloquear después de"
     }
     Minutes "minutes" {
-        "minutes"
-        "minutos"
+        "min"
+        "min"
     }
     Sounds "sounds" {
         "Sounds"

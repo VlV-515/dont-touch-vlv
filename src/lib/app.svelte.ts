@@ -27,6 +27,21 @@ async function call<T>(command: string, args?: Record<string, unknown>): Promise
   }
 }
 
+/**
+ * Leaves the focused field. While a code field has the focus, macOS hides the keys from other apps and
+ * this app does not lock. WebKit only ends that when the selection moves to other text, so losing
+ * the focus is not enough.
+ */
+export function leaveField() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  getSelection()?.collapse(document.getElementById('rest'), 0);
+}
+
+export function open(pane: Pane) {
+  if (pane !== app.pane) leaveField();
+  app.pane = pane;
+}
+
 const refresh = async () => {
   const state = await call<State>('state');
   if (state) app.state = state;
@@ -45,7 +60,12 @@ export const actions = {
   record: (on: boolean) => call('record', { on }),
   clearShortcut: () => call('clear_shortcut'),
   restoreShortcut: () => call('restore_shortcut'),
-  lockNow: () => call('lock_now'),
+  async lockNow() {
+    leaveField();
+    // macOS takes a moment to notice.
+    await new Promise((done) => setTimeout(done, 60));
+    await call('lock_now');
+  },
   requestAccessibility: () => call('request_accessibility'),
   sessions: () => call<Activity>('sessions'),
   session: (id: string) => call<Group[]>('session', { id }),
@@ -70,7 +90,7 @@ export async function start() {
 
   if (isTauri()) {
     await listen<State>('state', (event) => (app.state = event.payload));
-    await listen<string>('pane', (event) => (app.pane = asPane(event.payload)));
+    await listen<string>('pane', (event) => open(asPane(event.payload)));
   } else {
     (await import('./demo')).demo.listen((state) => (app.state = state));
   }

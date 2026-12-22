@@ -1,6 +1,6 @@
 <script lang="ts">
   import { CalendarClock, History, Info, LockKeyhole, ShieldCheck, SlidersHorizontal } from '@lucide/svelte';
-  import { actions, app, PANES, t, type Pane } from './lib/app.svelte';
+  import { actions, app, open, PANES, t, type Pane } from './lib/app.svelte';
   import { nextTab } from './lib/logic';
   import About from './components/About.svelte';
   import Activity from './components/Activity.svelte';
@@ -16,19 +16,21 @@
     const next = nextTab<Pane>(PANES, app.pane, event.key);
     if (!next) return;
     event.preventDefault();
-    app.pane = next;
+    open(next);
     tabs.querySelectorAll('button')[PANES.indexOf(next)].focus();
   }
 </script>
 
 {#if app.state}
   {const View = $derived(VIEWS[app.pane])}
+  <!-- Where the selection goes when a field loses it, see `leaveField`. -->
+  <span id="rest" aria-hidden="true">.</span>
   <div class="window">
     <aside data-tauri-drag-region>
       <div class="tabs" role="tablist" aria-orientation="vertical" aria-label={t('preferences')} tabindex="-1" bind:this={tabs} {onkeydown}>
         {#each PANES as pane (pane)}
           {const Icon = ICONS[pane]}
-          <button id="tab-{pane}" role="tab" aria-selected={app.pane === pane} aria-controls="pane" tabindex={app.pane === pane ? 0 : -1} onclick={() => (app.pane = pane)}>
+          <button id="tab-{pane}" role="tab" aria-selected={app.pane === pane} aria-controls="pane" tabindex={app.pane === pane ? 0 : -1} onclick={() => open(pane)}>
             <Icon size={16} />{t(pane)}
           </button>
         {/each}
@@ -48,6 +50,7 @@
 {/if}
 
 <style>
+  #rest { position: absolute; opacity: 0; pointer-events: none; -webkit-user-select: text; user-select: text; }
   .window { display: grid; grid-template-columns: 196px minmax(0, 1fr); height: 100%; }
   /* The window buttons of macOS sit on the top of the sidebar. */
   aside { display: flex; flex-direction: column; justify-content: space-between; background: var(--panel); border-right: 1px solid var(--line); padding: 52px 12px 18px; }
