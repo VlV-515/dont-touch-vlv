@@ -4,3 +4,7 @@ DerivedData/
 dist/
 .DS_Store
 *.xcuserdata/
+target/
+node_modules/
+/build/
+src-tauri/gen/
