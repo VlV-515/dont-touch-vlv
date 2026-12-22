@@ -6,7 +6,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 SOURCEFORGE_DIR="$DIST_DIR/sourceforge/v$VERSION"
-ARCHIVE_NAME="$APP_NAME-$VERSION-macos-unsigned.zip"
+ARCHIVE_NAME="$APP_NAME-$VERSION-macos-$(uname -m)-unsigned.zip"
 
 if [[ ! -f "$DIST_DIR/$ARCHIVE_NAME" || ! -f "$DIST_DIR/$ARCHIVE_NAME.sha256" ]]; then
   "$ROOT_DIR/scripts/package-release.sh"

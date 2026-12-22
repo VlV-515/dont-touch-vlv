@@ -3,9 +3,10 @@ import App from './App.svelte';
 import './app.css';
 import { start } from './lib/app.svelte';
 
-// The web view menu only offers "Reload". Text fields keep theirs, for copy and paste.
+// The web view menu only offers "Reload". The code fields keep theirs, to paste.
 window.addEventListener('contextmenu', (event) => {
-  if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+  const field = event.target instanceof HTMLInputElement && event.target.type === 'password';
+  if (!field) event.preventDefault();
 });
 
 void start();

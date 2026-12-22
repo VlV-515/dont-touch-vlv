@@ -35,7 +35,7 @@ define_class!(
         #[unsafe(method(applicationShouldHandleReopen:hasVisibleWindows:))]
         fn should_handle_reopen(&self, _: &NSApplication, _: bool) -> bool {
             if !lock::is_active() {
-                preferences::show(Pane::General);
+                preferences::show(None);
             }
             false
         }
@@ -54,8 +54,8 @@ define_class!(
         fn choose(&self, item: &NSMenuItem) {
             match Choice::from_tag(item.tag()) {
                 Some(Choice::Lock) => crate::lock(By::User),
-                Some(Choice::Preferences) => preferences::show(Pane::General),
-                Some(Choice::About) => preferences::show(Pane::About),
+                Some(Choice::Preferences) => preferences::show(None),
+                Some(Choice::About) => preferences::show(Some(Pane::About)),
                 Some(Choice::Quit) => NSApplication::sharedApplication(self.mtm()).terminate(None),
                 None => {}
             }

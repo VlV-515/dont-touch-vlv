@@ -86,6 +86,7 @@ fn follow_background_app(app: AppHandle) {
 fn receive(app: &AppHandle, request: Request) {
     match request {
         Request::Show => window::show(app, None),
+        Request::ShowGeneral => window::show(app, Some(Pane::General)),
         Request::ShowSecurity => window::show(app, Some(Pane::Security)),
         Request::ShowAbout => window::show(app, Some(Pane::About)),
         Request::ShortcutReady | Request::ShortcutTaken => {

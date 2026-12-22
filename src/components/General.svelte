@@ -42,15 +42,17 @@
   <div class="card">
     <div class="line">{t('language')}<Segments name="language" label={t('language')} value={state.language} options={languages} onselect={actions.language} /></div>
     <div class="line">{t('theme')}<Segments name="theme" label={t('theme')} value={state.theme} options={themes} onselect={actions.theme} /></div>
-    <fieldset class="line icons">
-      <legend>{t('menuBarIcon')}</legend>
-      {#each ICONS as { value, text, pair: [Unlocked, Locked] } (value)}
-        <label class="key" title={t(text)}>
-          <input type="radio" name="icon" {value} aria-label={t(text)} checked={state.icon === value} onchange={() => void actions.icon(value)} />
-          <Unlocked size={17} /><ArrowRight size={11} /><Locked size={17} />
-        </label>
-      {/each}
-    </fieldset>
+    <div class="line">
+      {t('menuBarIcon')}
+      <div class="icons" role="radiogroup" aria-label={t('menuBarIcon')}>
+        {#each ICONS as { value, text, pair: [Unlocked, Locked] } (value)}
+          <label class="key" title={t(text)}>
+            <input type="radio" name="icon" {value} aria-label={t(text)} checked={state.icon === value} onchange={() => void actions.icon(value)} />
+            <Unlocked size={17} /><ArrowRight size={11} /><Locked size={17} />
+          </label>
+        {/each}
+      </div>
+    </div>
   </div>
 </section>
 
@@ -75,9 +77,7 @@
   .permission :global(svg) { color: var(--added); }
   .permission.missing { border-color: var(--accent); }
   .permission.missing :global(svg) { color: var(--accent-ink); }
-  .icons { margin: 0; border-width: 1px 0 0; border-style: solid; border-color: var(--line); gap: 8px; padding-bottom: 14px; justify-content: flex-start; }
-  /* A legend only sits in the row when it floats. */
-  legend { float: left; flex: 1; padding: 0; }
+  .icons { display: flex; gap: 8px; padding-bottom: 3px; }
   .icons .key { position: relative; gap: 4px; height: 34px; padding: 0 10px; color: var(--muted); }
   .icons .key:has(input:checked) { color: var(--on-accent); }
   .icons input { position: absolute; inset: 0; margin: 0; opacity: 0; }

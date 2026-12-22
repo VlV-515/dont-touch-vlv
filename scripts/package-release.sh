@@ -7,7 +7,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 VERSION="$(node -p "require('$ROOT_DIR/package.json').version")"
 
-ARCHIVE_NAME="$ARCHIVE_NAME_PREFIX-$VERSION-macos-unsigned.zip"
+ARCHIVE_NAME="$ARCHIVE_NAME_PREFIX-$VERSION-macos-$(uname -m)-unsigned.zip"
 ARCHIVE_PATH="$DIST_DIR/$ARCHIVE_NAME"
 
 "$ROOT_DIR/scripts/package-app.sh"

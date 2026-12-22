@@ -10,9 +10,10 @@ named! {
 named! {
     /// What the background app tells Preferences while they are open.
     ///
-    /// `Show` keeps the current section. The last two answer whether macOS accepted the shortcut.
+    /// `Show` keeps the current section; the next three choose one. The last two answer whether macOS accepted the shortcut.
     Request {
         Show "show",
+        ShowGeneral "show-general",
         ShowSecurity "show-security",
         ShowAbout "show-about",
         ShortcutReady "shortcut-ready",

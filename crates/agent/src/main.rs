@@ -21,7 +21,7 @@ use std::thread;
 
 use block2::RcBlock;
 use chrono::Local;
-use dtvlv_core::{Pane, Request, Session, Settings, Text, Toggle};
+use dtvlv_core::{Pane, Session, Settings, Text, Toggle};
 use dtvlv_macos::{accessibility, activity, keyboard, login_item, sound, store::Store};
 use objc2::runtime::ProtocolObject;
 use objc2::MainThreadMarker;
@@ -66,7 +66,7 @@ fn start(mtm: MainThreadMarker) {
     }
     idle::start(tick);
     if settings.is_on(Toggle::ShowPreferencesOnLaunch) {
-        preferences::show(Pane::General);
+        preferences::show(None);
     }
 }
 
@@ -83,8 +83,8 @@ fn refresh(mtm: MainThreadMarker, recording: bool) {
     let settings = settings();
     let locked = lock::is_active();
     let shortcut = settings.shortcut.filter(|_| !recording && !locked);
-    let accepted = hotkey::register(shortcut);
-    preferences::tell(if accepted { Request::ShortcutReady } else { Request::ShortcutTaken });
+    hotkey::register(shortcut);
+    preferences::tell_shortcut();
     keep_awake(&settings);
     status_item::update(&settings, locked, mtm);
 }
@@ -145,7 +145,7 @@ fn refuse(by: By, pane: Pane, reason: Option<Text>) {
     if let Some(reason) = reason {
         overlay::show(overlay::Art::Warning, Text::CannotLock, reason, &settings());
     }
-    preferences::show(pane);
+    preferences::show(Some(pane));
 }
 
 /// The lock ended: with the code, or because macOS took the permission away.

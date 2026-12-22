@@ -12,23 +12,25 @@ use std::thread;
 use dtvlv_core::{Notice, Pane, Request};
 use objc2::MainThreadMarker;
 
-use crate::By;
+use crate::{hotkey, By};
 
 thread_local! {
     static CHILD: RefCell<Option<Child>> = const { RefCell::new(None) };
 }
 
-/// Opens Preferences, or brings them to the front.
-pub fn show(pane: Pane) {
+/// Opens Preferences, or brings them to the front. Without a section they keep the current one.
+pub fn show(pane: Option<Pane>) {
     let request = match pane {
-        Pane::General => Request::Show,
-        Pane::Security => Request::ShowSecurity,
-        Pane::About => Request::ShowAbout,
+        None => Request::Show,
+        Some(Pane::General) => Request::ShowGeneral,
+        Some(Pane::Security) => Request::ShowSecurity,
+        Some(Pane::About) => Request::ShowAbout,
     };
     // Writing fails when the process already ended; a new one takes its place.
     if !tell(request) {
-        if let Err(error) = open(pane) {
-            eprintln!("preferences: {error}");
+        match open(pane.unwrap_or(Pane::General)) {
+            Ok(()) => tell_shortcut(),
+            Err(error) => eprintln!("preferences: {error}"),
         }
     }
 }
@@ -39,6 +41,11 @@ pub fn tell(request: Request) -> bool {
         let input = child.as_mut().and_then(|child| child.stdin.as_mut());
         input.is_some_and(|input| writeln!(input, "{}", request.raw_value()).is_ok())
     })
+}
+
+/// Says whether macOS accepted the shortcut.
+pub fn tell_shortcut() {
+    tell(if hotkey::is_rejected() { Request::ShortcutTaken } else { Request::ShortcutReady });
 }
 
 /// Closes Preferences: they quit when their input ends.

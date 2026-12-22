@@ -65,6 +65,7 @@ type Callback = Box<dyn Fn()>;
 
 thread_local! {
     static CALLBACK: OnceCell<Callback> = const { OnceCell::new() };
+    static REJECTED: Cell<bool> = const { Cell::new(false) };
     static REGISTERED: Cell<Option<HotKeyRef>> = const { Cell::new(None) };
 }
 
@@ -114,13 +115,14 @@ pub fn install(callback: impl Fn() + 'static) {
     }
 }
 
-/// Replaces the registered shortcut; false when macOS rejects the new one.
-pub fn register(shortcut: Option<Shortcut>) -> bool {
+/// Replaces the registered shortcut. See [`is_rejected`].
+pub fn register(shortcut: Option<Shortcut>) {
     if let Some(hot_key) = REGISTERED.take() {
         // SAFETY: it came from RegisterEventHotKey and is released once.
         unsafe { UnregisterEventHotKey(hot_key) };
     }
-    let Some(shortcut) = shortcut else { return true };
+    REJECTED.set(false);
+    let Some(shortcut) = shortcut else { return };
     let mut hot_key = ptr::null_mut();
     // SAFETY: `hot_key` is a valid out pointer.
     let status = unsafe {
@@ -133,9 +135,14 @@ pub fn register(shortcut: Option<Shortcut>) -> bool {
             &mut hot_key,
         )
     };
-    let accepted = status == 0 && !hot_key.is_null();
-    if accepted {
+    if status == 0 && !hot_key.is_null() {
         REGISTERED.set(Some(hot_key));
+    } else {
+        REJECTED.set(true);
     }
-    accepted
+}
+
+/// Whether macOS rejected the last shortcut.
+pub fn is_rejected() -> bool {
+    REJECTED.get()
 }
